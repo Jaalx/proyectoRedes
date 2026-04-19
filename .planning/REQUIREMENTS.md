@@ -137,17 +137,86 @@ Explícitamente excluidos. Documentados para prevenir scope creep durante la eje
 
 ## Traceability
 
-Mapeo de requisitos a fases. Lo completa el roadmapper.
+Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (pending — populated during roadmap creation) | — | Pending |
+| SETUP-01 | Phase 1 | Pending |
+| SETUP-02 | Phase 1 | Pending |
+| SETUP-03 | Phase 1 | Pending |
+| SETUP-04 | Phase 1 | Pending |
+| SETUP-05 | Phase 1 | Pending |
+| DATA-01 | Phase 2 | Pending |
+| DATA-02 | Phase 1 | Pending |
+| DATA-03 | Phase 1 | Pending |
+| DATA-04 | Phase 3 | Pending |
+| DATA-05 | Phase 3 | Pending |
+| MODEL-EDA-01 | Phase 2 | Pending |
+| MODEL-EDA-02 | Phase 2 | Pending |
+| MODEL-EDA-03 | Phase 2 | Pending |
+| MODEL-PREP-01 | Phase 3 | Pending |
+| MODEL-PREP-02 | Phase 3 | Pending |
+| MODEL-PREP-03 | Phase 3 | Pending |
+| MODEL-TRAIN-01 | Phase 4 | Pending |
+| MODEL-TRAIN-02 | Phase 4 | Pending |
+| MODEL-TRAIN-03 | Phase 4 | Pending |
+| MODEL-TRAIN-04 | Phase 4 | Pending |
+| MODEL-EVAL-01 | Phase 5 | Pending |
+| MODEL-EVAL-02 | Phase 5 | Pending |
+| MODEL-EVAL-03 | Phase 5 | Pending |
+| MODEL-EVAL-04 | Phase 5 | Pending |
+| MODEL-EVAL-05 | Phase 5 | Pending |
+| MODEL-EVAL-06 | Phase 5 | Pending |
+| MODEL-EVAL-07 | Phase 5 | Pending |
+| API-01 | Phase 6 | Pending |
+| API-02 | Phase 6 | Pending |
+| API-03 | Phase 6 | Pending |
+| API-04 | Phase 6 | Pending |
+| API-05 | Phase 6 | Pending |
+| API-06 | Phase 6 | Pending |
+| API-07 | Phase 6 | Pending |
+| API-08 | Phase 6 | Pending |
+| STORE-01 | Phase 6 | Pending |
+| STORE-02 | Phase 6 | Pending |
+| STORE-03 | Phase 6 | Pending |
+| STORE-04 | Phase 6 | Pending |
+| RISK-01 | Phase 1 | Pending |
+| RISK-02 | Phase 1 | Pending |
+| RISK-03 | Phase 1 | Pending |
+| DASH-01 | Phase 7 | Pending |
+| DASH-02 | Phase 7 | Pending |
+| DASH-03 | Phase 7 | Pending |
+| DASH-04 | Phase 7 | Pending |
+| DASH-05 | Phase 7 | Pending |
+| DASH-06 | Phase 7 | Pending |
+| DASH-07 | Phase 7 | Pending |
+| DASH-08 | Phase 7 | Pending |
+| DOC-01 | Phase 1 | Pending |
+| DOC-02 | Phase 5 | Pending |
+| DOC-03 | Phase 5 | Pending |
+| QA-01 | Phase 8 | Pending |
+| QA-02 | Phase 8 | Pending |
+| QA-03 | Phase 8 | Pending |
+| QA-04 | Phase 8 | Pending |
 
 **Coverage:**
-- v1 requirements: 54 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 54 ⚠️
+- v1 requirements: 57 total
+- Mapped to phases: 57 ✓
+- Unmapped: 0 ✓
+
+**Distribution:**
+
+| Phase | Requirements Mapped |
+|-------|---------------------|
+| Phase 1 — Scaffolding + Business + WLAN Kickoff | 11 (SETUP-01..05, DATA-02, DATA-03, RISK-01..03, DOC-01) |
+| Phase 2 — Data Understanding (EDA) | 4 (DATA-01, MODEL-EDA-01..03) |
+| Phase 3 — Data Preparation + Feature Extraction | 5 (DATA-04, DATA-05, MODEL-PREP-01..03) |
+| Phase 4 — Modeling (RF + XGBoost + Autoencoder) | 4 (MODEL-TRAIN-01..04) |
+| Phase 5 — Evaluation + Winner + Differentiators | 9 (MODEL-EVAL-01..07, DOC-02, DOC-03) |
+| Phase 6 — Deployment A (Façade + API + Storage) | 12 (API-01..08, STORE-01..04) |
+| Phase 7 — Deployment B (Dashboard) | 8 (DASH-01..08) |
+| Phase 8 — Polish + Reproducibility + Sustentación | 4 (QA-01..04) |
 
 ---
 *Requirements defined: 2026-04-18*
-*Last updated: 2026-04-18 after initial definition*
+*Last updated: 2026-04-18 after roadmap creation — traceability populated*
