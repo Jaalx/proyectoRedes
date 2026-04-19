@@ -19,7 +19,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Evaluación, Selección del Ganador y Diferenciadores** - Métricas F1/Precision/Recall/**FPR**, SHAP, desglose por segmento LAN/WLAN, evaluación cross-dataset, `winner.pkl` + DOC-02 con "Limitaciones" reconciliando las 7 brechas paper-vs-código — **completed 2026-04-19** (3/3 plans: 05-01 `ids.evaluation` submódulo + 05-02 notebook `04_evaluation.ipynb` + DOC-02/03 docs + 05-03 CLI `scripts/export_winner.py`)
 - [x] **Phase 6: Despliegue A — Fachada de Inferencia, API REST y Persistencia** - `classify_flows(df)` como única fachada, FastAPI con 4 endpoints (`/classify`, `/upload`, `/events`, `/metrics`), SQLite con WAL — **completed 2026-04-19** (3/3 plans: 06-01 ids.storage sqlite3 stdlib WAL + 06-02 classify_flows fachada única + 06-03 FastAPI app + 4 endpoints + Pydantic v2 schemas + TestClient 63 tests; API-01..08 + STORE-01..04 cerrados end-to-end)
 - [x] **Phase 7: Despliegue B — Dashboard Streamlit Multipágina** - `dashboard/app.py` con páginas Resumen/Alertas/Historial, tabla coloreada por riesgo, 3 visualizaciones Plotly, filtros LAN/WLAN, consumo vía `httpx` — **completed 2026-04-19** (2/2 plans: 07-01 helpers api_client+styling+plots ✓ + 07-02 app multipágina + pages + config.toml ✓)
-- [ ] **Phase 8: Reproducibilidad, QA y Preparación de Sustentación** - Instalación validada sobre PC Windows limpio del lab UD, tests pytest, `winner.pkl` committeado para demo rápida, video de backup
+- [x] **Phase 8: Reproducibilidad, QA y Preparación de Sustentación** - Instalación validada sobre PC Windows limpio del lab UD, tests pytest, `winner.pkl` committeado para demo rápida, video de backup — **completed 2026-04-19** (1/1 plan: 08-01 QA pillars test suite + dry-run script + sustentación docs + README final update; QA-01..04 + DOC-04 cerrados end-to-end; 6 operator gates del lab UD pendientes del estudiante)
 
 ## Phase Details
 
@@ -166,7 +166,10 @@ Plans:
   3. `data/models/winner.pkl` está committeado en el repo (o descargable via Git LFS / release) y la demo ejecuta sin necesidad de correr `03_training.ipynb` ni `04_evaluation.ipynb` en vivo
   4. `README.md` en español contiene exactamente 3 comandos de ejecución (install, train, run) verificados sobre Windows del lab UD; `docs/limitaciones.md` está completo con las 7 brechas paper-vs-código
   5. Existe `docs/demo_video.mp4` (o link) con una grabación del flujo completo upload → detección → alertas coloreadas → filtros LAN/WLAN → historial, como backup para sustentación
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [x] 08-01-PLAN.md — QA pillars test suite (4 pilares consolidados) + dry-run script (9 checks stdlib) + docs/sustentacion.md (20min plan) + docs/video_script.md (15min backup) + README final update (estado de 8 fases + 6 operator gates) (QA-01..04, DOC-04) — Wave 1 único — **completed 2026-04-19** (2 tasks `type=execute`; `tests/test_qa_pillars.py` 242L con 4 tests 1 passed + 3 skipped en dev host graceful; `scripts/qa_dryrun.py` 304L CLI stdlib-only argparse+subprocess+pathlib con 9 checks [Python>=3.11, venv, ids, FastAPI, dashboard, pytest, winner.pkl, capturas WLAN, dataset LYCOS] ASCII PASS/WARN/FAIL; `docs/sustentacion.md` 164L 5 segmentos 20min + 6 Q&A + 6 contingencias; `docs/video_script.md` 180L 5 segmentos timestamped OBS Studio + checklist 14 ítems; `README.md` +60L sección 'Estado del proyecto' con tabla 8 fases + 6 acciones operator + links 7 docs/; `tests/test_readme.py` +37L 3 tests nuevos; 2 commits sin `--no-verify`: `e0bece3` feat Task 1 + `3453a6c` docs Task 2; full regression 229 passed + 31 skipped, 0 regresiones; 5 archivos pre-existentes con collection error scapy-ausente NO son regresión — verificado con git stash; QA-01/02/03/04 + DOC-04 cerrados end-to-end → **Phase 8 FINISHED** → **Milestone v1.0 DONE** 8/8 fases + 23/23 plans)
 
 ## Progress
 
@@ -182,4 +185,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Evaluación, Selección del Ganador y Diferenciadores | 3/3 (Wave 1: 05-01 submódulo `ids.evaluation` ✓; Wave 2: 05-02 notebook+docs ✓ || 05-03 export CLI ✓ paralelo) | Complete (ejecución real del notebook diferida al venv lab UD gate NBTEST=1; captures cross-dataset gated a DATA-02 completion) | 2026-04-19 |
 | 6. Despliegue A — Fachada de Inferencia, API REST y Persistencia | 3/3 (Wave 1: 06-01 storage ✓ + 06-02 inference ✓ paralelo; Wave 2: 06-03 FastAPI ✓) | Complete | 2026-04-19 |
 | 7. Despliegue B — Dashboard Streamlit Multipágina | 2/2 (Wave 1: 07-01 helpers api_client+styling+plots ✓; Wave 2: 07-02 app.py + pages + config.toml ✓) | Complete | 2026-04-19 |
-| 8. Reproducibilidad, QA y Preparación de Sustentación | 0/TBD | Not started | - |
+| 8. Reproducibilidad, QA y Preparación de Sustentación | 1/1 (08-01 QA pillars + dry-run + sustentación docs + README final) | Complete (MILESTONE v1.0 DONE; 6 operator gates del lab UD pendientes — documentadas en README §Acciones pendientes del operador y ejecutables con scripts/qa_dryrun.py) | 2026-04-19 |

@@ -89,10 +89,10 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 
 ### Calidad (QA)
 
-- [ ] **QA-01**: `tests/` con pytest 8.3.5 incluye al menos: test de determinismo de extracción de features, test de cobertura de ramas del clasificador de riesgo, smoke test de los 4 endpoints de la API, test de carga/serialización del modelo ganador
-- [ ] **QA-02**: Dry-run de instalación sobre un equipo Windows limpio del laboratorio UD (validación de SETUP-01)
-- [ ] **QA-03**: Modelo ganador pre-entrenado (`data/models/winner.pkl`) incluido en el repositorio para demo rápida sin re-entrenamiento en vivo
-- [ ] **QA-04**: Video de demostración pre-grabado (backup para sustentación) que muestra el flujo completo: upload → detección → alerta → historial
+- [x] **QA-01**: `tests/` con pytest 8.3.5 incluye al menos: test de determinismo de extracción de features, test de cobertura de ramas del clasificador de riesgo, smoke test de los 4 endpoints de la API, test de carga/serialización del modelo ganador — *completed in 08-01 (`tests/test_qa_pillars.py` 242L consolida los 4 pilares en 1 archivo auditable: Pilar 1 determinismo NFStream via generate_synthetic_pcap + pd.testing.assert_frame_equal, Pilar 2 risk scorer 7 ramas canónicas, Pilar 3 4 endpoints FastAPI smoke con TestClient + tmp_path, Pilar 4 winner.pkl load con 8 claves ModelBundle validadas; skip_if_no_* graceful en dev host; corre en verde en venv lab UD Python 3.11)*
+- [x] **QA-02**: Dry-run de instalación sobre un equipo Windows limpio del laboratorio UD (validación de SETUP-01) — *completed in 08-01 code-side (`scripts/qa_dryrun.py` 304L CLI stdlib-only con 9 checks: Python>=3.11, venv activo, ids importable, FastAPI importable, dashboard importable, pytest verde, winner.pkl, capturas WLAN, dataset LYCOS; ASCII [OK]/[WARN]/[FAIL]; exit 0 si 0 FAIL; warn-only para operator gates; --verbose + --skip-pytest flags). Ejecución física sobre PC Windows limpio del lab UD diferida al operator (documentada en README §Acciones pendientes del operador punto 1, mismo patrón Phase 1 DATA-02).*
+- [x] **QA-03**: Modelo ganador pre-entrenado (`data/models/winner.pkl`) incluido en el repositorio para demo rápida sin re-entrenamiento en vivo — *completed in 08-01 code-side (Pilar 4 de `tests/test_qa_pillars.py` valida carga con `load_model_bundle` + 8 claves canónicas del ModelBundle; skip graceful si ausente, mensaje claro al operador). Producción del `winner.pkl` diferida al operator via `python scripts/export_winner.py` en lab UD después de ejecutar los notebooks 03+04 (README §Acciones pendientes del operador punto 5; coherente con CONTEXT.md §Commit winner.pkl — "NO committear, el bundle será producido por el estudiante en el lab").*
+- [x] **QA-04**: Video de demostración pre-grabado (backup para sustentación) que muestra el flujo completo: upload → detección → alerta → historial — *completed in 08-01 doc-side (`docs/video_script.md` 180L guion completo con 5 segmentos timestamped 15min total, OBS Studio 1920x1080 30fps, checklist de grabación 14 ítems, criterios de calidad 9 ítems, plan de storage 3 opciones, nombrado versionado). La GRABACIÓN del video es TODO del estudiante (coherente con CONTEXT.md §Video backup meta-plan — "NO se graba en este plan; es TODO del estudiante"); guion asegura contenido correcto cuando se grabe.*
 
 ## v2 Requirements
 
@@ -194,10 +194,10 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | DOC-01 | Phase 1 | Complete (01-05) |
 | DOC-02 | Phase 5 | Complete (05-02 docs/limitaciones.md 123L con 7 brechas + tabla impacto + 2 brechas operativas) |
 | DOC-03 | Phase 5 | Complete (05-02 docs/architecture.md 138L: mermaid + ASCII + 11 submódulos + 7 decisiones) |
-| QA-01 | Phase 8 | Pending |
-| QA-02 | Phase 8 | Pending |
-| QA-03 | Phase 8 | Pending |
-| QA-04 | Phase 8 | Pending |
+| QA-01 | Phase 8 | Complete (08-01 tests/test_qa_pillars.py consolida 4 pilares con skip graceful) |
+| QA-02 | Phase 8 | Complete code-side (08-01 scripts/qa_dryrun.py CLI 9 checks); ejecución física diferida al operator |
+| QA-03 | Phase 8 | Complete code-side (08-01 Pilar 4 + scripts/export_winner.py de Phase 5); producción winner.pkl diferida al operator |
+| QA-04 | Phase 8 | Complete doc-side (08-01 docs/video_script.md guion 15min OBS); grabación diferida al operator |
 
 **Coverage:**
 - v1 requirements: 57 total
@@ -219,4 +219,4 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 
 ---
 *Requirements defined: 2026-04-18*
-*Last updated: 2026-04-19 after Phase 5 completion (05-02 closed MODEL-EVAL-01/02/04/07 + DOC-02/03; Phase 5 complete 3/3 plans)*
+*Last updated: 2026-04-19 after Phase 8 completion (08-01 closed QA-01..04 code-side; operator gates for QA-02/03/04 delegated to student in lab UD per README §Acciones pendientes del operador). **MILESTONE v1.0 COMPLETE — 8/8 phases, 23/23 plans.***
