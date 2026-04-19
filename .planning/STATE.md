@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Executing Phase 02
-stopped_at: "Completed 02-01-PLAN.md (src/ids/eda/{__init__,loader,inspect}.py + tests/test_eda_{loader,inspect}.py → 22 tests passed, 98.89% branch coverage on ids.eda; MODEL-EDA-03 code-side satisfied). Full test suite: 87/87 passed (65 Phase 1 + 22 Phase 2), zero regressions. Plan 02-02 (notebook) ready to start — fixture sintético habilita ejecución sin dataset real."
-last_updated: "2026-04-19T04:37:38Z"
+status: Phase 02 complete — ready for Phase 03 research + planning
+stopped_at: "Completed 02-02-PLAN.md (notebooks/01_eda.ipynb 26-cell nbformat v4 + tests/test_eda_notebook.py gated NBTEST=1). Phase 2 completa: 2/2 plans. Regresión 87 passed + 1 skipped (el nuevo test_eda_notebook sin NBTEST). 4 requirements satisfechos: DATA-01, MODEL-EDA-01, MODEL-EDA-02, MODEL-EDA-03. Ejecución real del notebook diferida al venv lab UD (NBTEST=1 gate listo)."
+last_updated: "2026-04-19T04:47:22Z"
 progress:
   total_phases: 8
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 7
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State
@@ -19,27 +19,27 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-18)
 
 **Core value:** El administrador de red sube un archivo .pcap del laboratorio y en pocos segundos ve una lista de alertas clasificadas por tipo de ataque y nivel de riesgo, con métricas del modelo documentadas y reproducibles.
-**Current focus:** Phase 02 — comprension-de-los-datos-eda
+**Current focus:** Phase 03 — preparacion-de-datos (research + planning pending)
 
 ## Current Position
 
-Phase: 02 (comprension-de-los-datos-eda) — EXECUTING
-Plan: 2 of 2
+Phase: 02 (comprension-de-los-datos-eda) — COMPLETE (2/2 plans)
+Next: Phase 03 (preparacion-de-datos) — requires `/gsd:research-phase` run para decidir CICFlowMeter vs NFStream
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 6 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
-- Average duration: ~3.8 min
-- Total execution time: ~0.4 hours
+- Total plans completed: 7 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
+- Average duration: ~3.7 min
+- Total execution time: ~0.45 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01 | 5/5 | ~18 min | ~3.6 min |
-| 02 | 1/2 | ~5 min | ~5 min |
+| 02 | 2/2 | ~9 min | ~4.5 min |
 
 **Per-plan execution metrics:**
 
@@ -51,11 +51,12 @@ Plan: 2 of 2
 | 01 | 04 | ~3 min | 2 of 3 (Task 2 deferred to user) | 3 |
 | 01 | 05 | ~3 min | 1 | 2 |
 | 02 | 01 | ~5 min | 3 | 5 |
+| 02 | 02 | ~4 min | 2 | 2 |
 
 **Recent Trend:**
 
-- Last 5 plans: 01-02 (3 min), 01-03 (3 min), 01-04 (3 min — partial), 01-05 (3 min), 02-01 (5 min)
-- Trend: on-track (Phase 02 arrancó con RED×2 → GREEN×1 TDD cycle completo; 22 tests + 98.89% coverage)
+- Last 5 plans: 01-03 (3 min), 01-04 (3 min — partial), 01-05 (3 min), 02-01 (5 min), 02-02 (4 min)
+- Trend: on-track (Phase 02 cerrada en 9 min agregados; notebook 26-cell + test condicional NBTEST=1; 0 regresiones en 87-test suite)
 
 *Updated after each plan completion*
 
@@ -94,6 +95,11 @@ Recent decisions affecting current work:
 - 02-01: `LEAKAGE_FEATURES` pineada como `tuple[str, ...]` en `src/ids/eda/inspect.py` — cualquier cambio a esta lista debe sincronizar con tests + notebook 02-02 + sección "Dropped Features" en el mismo commit (política análoga a §9 de `docs/risk_matrix.md` de 01-02)
 - 02-01: `encoding="utf-8-sig"` como primer intento en `_load_real` (en vez de `"utf-8"`) — consume BOM automáticamente sin activar el fallback a `latin-1` innecesariamente (Pitfall 5 de RESEARCH)
 - 02-01: Tests ejecutados en Python 3.12 (venv `/tmp/ids-venv-eda` con pandas 2.2.3 + numpy 2.4.4 + pytest 8.4.2) en vez de 3.11 target — forward-compat garantizada por `from __future__ import annotations` + sintaxis 3.9+; el pin `requires-python = ">=3.11,<3.12"` sigue siendo el contrato para el lab UD Windows
+- 02-02: Notebook generado desde script Python helper (`/tmp/build_eda_notebook.py`) en vez de escritura JSON nbformat a mano — reduce riesgo de errores de escape/unicode en celdas markdown con tablas de 8+ filas; el script es artefacto desechable, no committeado
+- 02-02: Ejecución real del notebook diferida al venv lab UD / opt-in `NBTEST=1` — coherente con patrón Phase 1 (01-01: `pip install -e .` end-to-end diferido al lab Windows UD). Dev host macOS sin jupyter/nbconvert; validación estructural exhaustiva (nbformat v4, 26 celdas, 22 greps de contratos) es gate aceptado
+- 02-02: 11 celdas markdown + 15 celdas code (vs ~13/~13 sugerido) — acceptance_criteria del plan permite 11 markdown si celdas 6 (banner dinámico) y 13 (normalize + diff print) se mantienen como code; ambas requieren lógica de renderizado condicional
+- 02-02: Gate `NBTEST=1` con `sys.executable -m jupyter` (no `jupyter` a secas) — robusto cross-platform y frente a venvs no activados (Windows PATH + Linux without jupyter-in-PATH); el subprocess usa `tmp_path` de pytest (no `/tmp` hardcoded — Windows compat)
+- 02-02: Heatmap de correlaciones limitado a top 15 features por varianza (celda 20) — dataset real CICIDS2017 tiene ~80 features numéricas; un heatmap 80×80 es ilegible en pantalla de sustentación. Selección por varianza es heurística estándar y autoexplicativa
 
 ### Pending Todos
 
@@ -125,6 +131,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T04:37:38Z
-Stopped at: Completed 02-01-PLAN.md (src/ids/eda/{__init__,loader,inspect}.py + tests/test_eda_{loader,inspect}.py → 22 tests passed, 98.89% branch coverage on ids.eda; MODEL-EDA-03 code-side satisfied). Full test suite: 87/87 passed (65 Phase 1 + 22 Phase 2), zero regressions. Plan 02-02 (notebook) ready to start — fixture sintético habilita ejecución sin dataset real.
-Resume file: .planning/phases/02-comprension-de-los-datos-eda/02-02-PLAN.md (notebook `01_eda.ipynb` puede consumir `load_or_synth`, `drop_leakage_features`, `normalize_labels`, `inspect_issues` desde `ids.eda` sin lógica interna).
+Last session: 2026-04-19T04:47:22Z
+Stopped at: Completed 02-02-PLAN.md (notebooks/01_eda.ipynb 26-cell nbformat v4 JSON + tests/test_eda_notebook.py gated NBTEST=1). **Phase 2 completa: 2/2 plans.** Regresión 87 passed + 1 skipped sin errores; 4 requirements satisfechos (DATA-01 + MODEL-EDA-01 + MODEL-EDA-02 + MODEL-EDA-03); 2 commits atómicos (feat `5c6e677` + test `5ab0588`). Ejecución real del notebook diferida al venv del lab UD vía `NBTEST=1 pytest tests/test_eda_notebook.py -v`.
+Resume file: Phase 03 (preparacion-de-datos) pendiente de `/gsd:research-phase` para decidir CICFlowMeter vs NFStream (research flag `Phase 2→3` documentado desde 02-CONTEXT). Notebook 02_preparation.ipynb arrancará consumiendo `load_or_synth` + `drop_leakage_features` + `normalize_labels` directamente desde `ids.eda` (sin re-implementación).

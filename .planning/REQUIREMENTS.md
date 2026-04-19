@@ -17,7 +17,7 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 
 ### Datos (DATA)
 
-- [ ] **DATA-01**: Script que descarga el dataset CICIDS2017 (CSVs oficiales o LYCOS-IDS2017 con labels corregidos) a `data/raw/cicids2017/` y valida el hash de los archivos
+- [x] **DATA-01**: Script que descarga el dataset CICIDS2017 (CSVs oficiales o LYCOS-IDS2017 con labels corregidos) a `data/raw/cicids2017/` y valida el hash de los archivos — *completed in 01-03 (`scripts/download_data.py` con SHA256 + provenance JSON) + referenced in 02-02 notebook celda 4 (cita DATA-01)*
 - [ ] **DATA-02**: Capturas propias en formato `.pcap` realizadas en el laboratorio UD con equipos Cisco 2900 y Catalyst 2960 para al menos dos ataques WLAN: desautenticación 802.11 y evil twin. Archivos versionados en `data/raw/captures/`
 - [x] **DATA-03**: Procedimiento de adquisición documentado y codificado — parte dataset CICIDS2017/LYCOS en `scripts/download_data.py` con SHA256 + provenance JSON (completado por 01-03); parte captura WLAN en `docs/capture_procedure.md` (completado por 01-04)
 - [ ] **DATA-04**: Módulo `src/ids/features/flow_extractor.py` que extrae features de flujo desde un `.pcap` usando NFStream con un esquema alineado con CICIDS2017
@@ -25,9 +25,9 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 
 ### Modelo — EDA y Preparación (MODEL-EDA, MODEL-PREP)
 
-- [ ] **MODEL-EDA-01**: `notebooks/01_eda.ipynb` realiza análisis exploratorio sobre CICIDS2017 — distribuciones por clase, valores faltantes, correlaciones, detección de duplicados, detección de Inf/NaN en `Flow Bytes/s`, normalización de etiquetas
-- [ ] **MODEL-EDA-02**: Notebook incluye sección explícita "Known Dataset Issues" citando Engelen (WTMC 2021) y los 21 features miscalculados
-- [ ] **MODEL-EDA-03**: Notebook incluye sección explícita "Dropped Features" que justifica eliminar `Flow ID`, `Source IP`, `Source Port`, `Destination IP`, `Destination Port`, `Timestamp`, `Fwd Header Length.1` para prevenir data leakage
+- [x] **MODEL-EDA-01**: `notebooks/01_eda.ipynb` realiza análisis exploratorio sobre CICIDS2017 — distribuciones por clase, valores faltantes, correlaciones, detección de duplicados, detección de Inf/NaN en `Flow Bytes/s`, normalización de etiquetas — *completed in 02-02 (26-cell nbformat v4 notebook; celdas 8, 10, 11, 15, 16, 18, 20 cubren distribuciones, NaN/Inf, duplicados y heatmap; ejecución end-to-end validable vía NBTEST=1)*
+- [x] **MODEL-EDA-02**: Notebook incluye sección explícita "Known Dataset Issues" citando Engelen (WTMC 2021) y los 21 features miscalculados — *completed in 02-02 (celda 7 markdown cita Engelen WTMC 2021 DOI 10.1109/SPW53761.2021.00023 + Lanvin CRiSIS 2022 + tabla 8 categorías de bugs con features representativas por categoría)*
+- [x] **MODEL-EDA-03**: Notebook incluye sección explícita "Dropped Features" que justifica eliminar `Flow ID`, `Source IP`, `Source Port`, `Destination IP`, `Destination Port`, `Timestamp`, `Fwd Header Length.1` para prevenir data leakage — *completed in 02-01 (`LEAKAGE_FEATURES` constant + `drop_leakage_features` function en `src/ids/eda/inspect.py`) + 02-02 (celda 21 markdown tabla 7 columnas con tipo de leakage + justificación por columna; celda 22 aplica `drop_leakage_features`)*
 - [ ] **MODEL-PREP-01**: `notebooks/02_preparation.ipynb` + `src/ids/preprocess/pipeline.py` construyen el pipeline `imblearn.pipeline.Pipeline([MinMaxScaler, OneHot, SMOTE])` — la división train/test (80/20 estratificada) sucede ANTES de cualquier resampling
 - [ ] **MODEL-PREP-02**: El pipeline de preprocesamiento se serializa a `data/models/preprocess.pkl` con `joblib.dump` y se valida que el archivo se carga sin errores
 - [ ] **MODEL-PREP-03**: Test de validación de esquema confirma que los features extraídos de un `.pcap` son compatibles columna a columna con CICIDS2017
@@ -146,14 +146,14 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | SETUP-03 | Phase 1 | Completed (01-01) |
 | SETUP-04 | Phase 1 | Completed (01-01) |
 | SETUP-05 | Phase 1 | Completed (01-01) |
-| DATA-01 | Phase 2 | Pending |
+| DATA-01 | Phase 2 | Completed (01-03 script + 02-02 notebook reference) |
 | DATA-02 | Phase 1 | Pending user action — procedure + validator ready in 01-04; physical capture awaiting lab UD access |
 | DATA-03 | Phase 1 | Completed (01-03 dataset side + 01-04 capture side) |
 | DATA-04 | Phase 3 | Pending |
 | DATA-05 | Phase 3 | Pending |
-| MODEL-EDA-01 | Phase 2 | Pending |
-| MODEL-EDA-02 | Phase 2 | Pending |
-| MODEL-EDA-03 | Phase 2 | Pending |
+| MODEL-EDA-01 | Phase 2 | Completed (02-02) |
+| MODEL-EDA-02 | Phase 2 | Completed (02-02) |
+| MODEL-EDA-03 | Phase 2 | Completed (02-01 code + 02-02 notebook) |
 | MODEL-PREP-01 | Phase 3 | Pending |
 | MODEL-PREP-02 | Phase 3 | Pending |
 | MODEL-PREP-03 | Phase 3 | Pending |

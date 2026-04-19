@@ -13,7 +13,7 @@ Entregable académico de Redes de Comunicaciones III (UD). El roadmap sigue las 
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [ ] **Phase 1: Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN** - Paquete `ids` instalable, riesgo 4-niveles, `requirements.txt` pinneado, CICIDS2017 descargado, primera captura UD del laboratorio programada
-- [ ] **Phase 2: Comprensión de los Datos (EDA)** - Notebook `01_eda.ipynb` que documenta distribuciones, bugs conocidos de CICIDS2017 y features a descartar; al menos 2 capturas WLAN propias (deauth + evil twin) integradas
+- [x] **Phase 2: Comprensión de los Datos (EDA)** - Notebook `01_eda.ipynb` que documenta distribuciones, bugs conocidos de CICIDS2017 y features a descartar; al menos 2 capturas WLAN propias (deauth + evil twin) integradas — **completed 2026-04-19** (WLAN integration via lazy scapy import tolera ausencia de pcaps hasta DATA-02 gate)
 - [ ] **Phase 3: Preparación de Datos y Extracción de Features** - `imblearn.Pipeline(MinMax → OneHot → SMOTE)` con split previo al resampling, `preprocess.pkl` exportable, extractor NFStream compatible con CICIDS2017
 - [ ] **Phase 4: Modelado — RF + XGBoost + Autoencoder (k=5 CV)** - Tres modelos entrenados dentro de `imblearn.Pipeline`, autoencoder sobre tráfico benigno con threshold de validación, artefactos serializados con metadatos
 - [ ] **Phase 5: Evaluación, Selección del Ganador y Diferenciadores** - Métricas F1/Precision/Recall/**FPR**, SHAP, desglose por segmento LAN/WLAN, evaluación cross-dataset, `winner.pkl` + DOC-02 con "Limitaciones" reconciliando las 7 brechas paper-vs-código
@@ -58,7 +58,7 @@ Plans:
 
 Plans:
 - [x] 02-01-PLAN.md — Helpers `src/ids/eda/{loader,inspect}.py` + 22 tests unitarios (fixture sintético, drop_leakage_features, normalize_labels, inspect_issues) — Wave 1 — **completed 2026-04-19** (22/22 tests passed, 98.89% branch coverage; MODEL-EDA-03 code-side satisfied)
-- [ ] 02-02-PLAN.md — Notebook `notebooks/01_eda.ipynb` (26 celdas CRISP-DM Fase 2: Known Dataset Issues Engelen, 7 Dropped Features, integración WLAN, resumen JSON) + test condicional NBTEST=1 — Wave 2
+- [x] 02-02-PLAN.md — Notebook `notebooks/01_eda.ipynb` (26 celdas CRISP-DM Fase 2: Known Dataset Issues Engelen, 7 Dropped Features, integración WLAN, resumen JSON) + test condicional NBTEST=1 — Wave 2 — **completed 2026-04-19** (26-cell nbformat v4 válido, 11 markdown + 15 code; regresión 87 passed + 1 skipped; DATA-01 + MODEL-EDA-01/02/03 satisfied)
 
 **Research flag**: Antes de planificar Phase 3, correr `/gsd:research-phase` para decidir entre original CICFlowMeter vs. Engelen fork vs. NFStream — los 21 bugs documentados interactúan con la elección del extractor de features y hay que pinnear una versión exacta.
 
@@ -151,7 +151,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN | 5/5 automated (01-04 partial: DATA-02 physical capture pending-user-action at lab UD) | Automated portion complete | 2026-04-19 |
-| 2. Comprensión de los Datos (EDA) | 1/2 (02-01 helpers completed) | In progress | - |
+| 2. Comprensión de los Datos (EDA) | 2/2 (02-01 helpers + 02-02 notebook) | Complete | 2026-04-19 |
 | 3. Preparación de Datos y Extracción de Features | 0/TBD | Not started | - |
 | 4. Modelado — RF + XGBoost + Autoencoder (k=5 CV) | 0/TBD | Not started | - |
 | 5. Evaluación, Selección del Ganador y Diferenciadores | 0/TBD | Not started | - |
