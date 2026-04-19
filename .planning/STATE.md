@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Ready to plan
-stopped_at: "Phase 03 cerrada code-side (3/3 plans). 03-03 delta: `tests/test_pipeline_e2e.py` (155L, 2 tests) compone `ids.preprocess` (03-01) + `ids.features.add_segment` (03-02) en flujo CRISP-DM Fase 3 completo — add_segment → stratified_split → build_preprocess_pipeline → fit_resample (SMOTE balancea train 320/320) → save_pipeline → load_pipeline → `pipe[:-1].transform(X_test)` (patrón canónico imblearn para excluir resampler). 121 passed + 3 skipped, cero regresión. Rule 1 deviation: `pipe.transform()` lanza AttributeError cuando SMOTE es último step → slicing `pipe[:-1]` es la forma canónica heredable a Phase 4 y 6. Rule 1 #2: shape `== 4` (3 num + 1 OHE monocategórico LAN), no `== 5`. Commit GREEN `9b4c1bd` (sin --no-verify, single plan Wave 2). MODEL-PREP-03 satisfecho via e2e + schema parity test (03-02)."
-last_updated: "2026-04-19T05:52:42.582Z"
+status: Executing Phase 04
+stopped_at: "Phase 04 plan 01 cerrado (1/4 plans). 04-01 delta: submódulo `src/ids/models/` inicializado con `run_stratified_cv` (StratifiedKFold k=5, shuffle=True, random_state=SEED, f1_macro, n_jobs=1) + `ModelBundle` TypedDict 8-keys (model/model_type/label_encoder/feature_names/sklearn_version/threshold/saved_at/cv_mean_f1) + `save/load_model_bundle` con auto-detección `.pkl` (joblib) / `.keras` (model.save + sidecar `{stem}.meta.json`) + 3 skip markers apendizados (`skip_if_no_sklearn/xgboost/tensorflow`). 126 passed + 3 skipped (cero regresión sobre baseline 121+3). TDD RED `9591888` → GREEN `7774ca6`. Rule 1 deviation: `from conftest import` → `from tests.conftest import` (patrón Phase 3 02-02). MODEL-TRAIN-04 infra-side satisfecho; trainers concretos en 04-02 (RF+XGB) y 04-03 (AE)."
+last_updated: "2026-04-19T06:14:00.000Z"
 progress:
   total_phases: 8
   completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
+  total_plans: 14
+  completed_plans: 11
 ---
 
 # Project State
@@ -19,20 +19,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-18)
 
 **Core value:** El administrador de red sube un archivo .pcap del laboratorio y en pocos segundos ve una lista de alertas clasificadas por tipo de ataque y nivel de riesgo, con métricas del modelo documentadas y reproducibles.
-**Current focus:** Phase 04 — modelado RF + XGBoost + Autoencoder (k=5 CV)
+**Current focus:** Phase 04 — modelado-rf-xgboost-autoencoder-k-5-cv
 
 ## Current Position
 
-Phase: 4
-Next Phase: 04 (Modelado — RF + XGBoost + Autoencoder con k=5 CV) — planning pendiente (correr `/gsd:research-phase` sobre threshold autoencoder antes de planificar detalle)
+Phase: 04 (modelado-rf-xgboost-autoencoder-k-5-cv) — EXECUTING
+Plan: 2 of 4
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 10 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
-- Average duration: ~3.8 min
-- Total execution time: ~0.65 hours
+- Total plans completed: 11 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
+- Average duration: ~3.7 min
+- Total execution time: ~0.68 hours
 
 **By Phase:**
 
@@ -41,6 +41,7 @@ Next Phase: 04 (Modelado — RF + XGBoost + Autoencoder con k=5 CV) — planning
 | 01 | 5/5 | ~18 min | ~3.6 min |
 | 02 | 2/2 | ~9 min | ~4.5 min |
 | 03 | 3/3 | ~14 min | ~4.7 min |
+| 04 | 1/4 | ~3 min | ~3.0 min |
 
 **Per-plan execution metrics:**
 
@@ -56,11 +57,12 @@ Next Phase: 04 (Modelado — RF + XGBoost + Autoencoder con k=5 CV) — planning
 | 03 | 01 | ~6 min | 3 | 7 |
 | 03 | 02 | ~5 min | 2 | 10 |
 | 03 | 03 | ~3 min | 1 | 1 |
+| 04 | 01 | ~3 min | 2 | 6 |
 
 **Recent Trend:**
 
-- Last 5 plans: 02-02 (4 min), 03-01 (6 min), 03-02 (5 min), 03-03 (3 min)
-- Trend: on-track (Phase 03 cerrada code-side; gate imblearn.Pipeline + schema CICIDS2017 + composabilidad e2e satisfechos; Rule 1 deviation 03-03 documenta patrón `pipe[:-1].transform(X_test)` heredable a Phase 4/6)
+- Last 5 plans: 03-01 (6 min), 03-02 (5 min), 03-03 (3 min), 04-01 (3 min)
+- Trend: on-track (Phase 04 abierta; infra compartida `ids.models.*` lista; 04-02/04-03 pueden correr en paralelo sin conflicto sobre `__init__.py`; bundle 8-keys + auto-detect .pkl/.keras + 3 skip markers operativos)
 
 *Updated after each plan completion*
 
@@ -123,6 +125,15 @@ Recent decisions affecting current work:
 - 03-03: Fixture monocategórico `segment='LAN'` → OneHotEncoder fitteado con 1 sola categoría emite 1 columna OHE (no 2); `shape[1] == 4` (3 num + 1 OHE) correcto; `segment_WLAN` se materializaría solo si fit viera ambas categorías (patrón Phase 5 cross-dataset). Assert documentado con comentario inline
 - 03-03: Notebook `02_preparation.ipynb` + artefacto `data/models/preprocess.pkl` explícitamente diferidos al venv Windows lab UD — coherente con patrón Phase 2 02-02 (gate NBTEST=1) y Phase 1 01-01 (gate `pip install -e .` end-to-end). El contrato está probado aquí composicionalmente; el notebook será thin wrapper lineal sobre las 4+1 APIs
 - 03-03: Commit sin `--no-verify` (contraste con 03-01/03-02 que sí lo usaron) — single plan en Wave 2, no hay paralelismo con overlap de archivos
+- 04-01: Import pattern `from tests.conftest import skip_if_no_<dep>` (no `from conftest import ...`) — pytest carga `conftest.py` como plugin, no como módulo importable directo; patrón heredado de Phase 3 02-02 (`tests/test_features_schema.py` + `tests/test_features_flow_extractor.py`). Rule 1 deviation corregida durante RED antes del commit.
+- 04-01: Submódulo `src/ids/models/__init__.py` SIN aggregator re-export — 04-02 (RF/XGB) y 04-03 (AE) pueden escribir `rf.py/xgb.py/autoencoder.py` en paralelo sin race sobre `__init__.py`; consumidores importan directo `from ids.models.<file> import ...`
+- 04-01: `n_jobs=1` en `cross_val_score` — determinismo estricto bajo SEED fijo (paralelismo multi-proceso puede introducir no-determinismo en fold-order en algunos backends sklearn)
+- 04-01: `shuffle=True` + `random_state=SEED` en StratifiedKFold — evita colapso si dataset viene ordenado por clase (todos los BENIGN al inicio colapsan folds a estratos puros y sklearn lanza warning sobre clases ausentes)
+- 04-01: Bundle 8-keys (supersets al bundle 4-keys de Phase 3) — agrega `model_type`, `label_encoder`, `threshold` (AE-only), `cv_mean_f1`; `sklearn_version` slot se reutiliza para `keras.__version__` cuando `model_type='autoencoder'`
+- 04-01: Auto-detección formato por `path.suffix.lower()` — DRY (cada trainer conoce solo su extensión `.pkl` o `.keras`); Phase 5 puede cargar sin metadata externa (el path declara el formato)
+- 04-01: Sidecar JSON `{stem}.meta.json` para `.keras` (no pickling híbrido) — modelo en formato Keras nativo (compatible con cualquier tool Keras), metadata en JSON inspeccionable con `cat`; `default=str` en `json.dumps` absorbe scalars numpy sin encoder custom
+- 04-01: Lazy import `from keras.models import load_model` dentro de la rama `.keras` de `load_model_bundle` — permite `import ids.models.bundle` sin tensorflow en dev host; ValueError amigable si se intenta cargar `.keras` sin la dep (no opaque ImportError). Patrón análogo a `scripts/verify_capture._load_scapy()` de 01-04 y `extract_flows_from_pcap` NFStream lazy-load de 03-02
+- 04-01: `_BUNDLE_KEYS` frozenset declarado pero no usado para validación estricta en load — load solo chequea las 2 keys core ('model', 'model_type'); permite forward-compat (añadir keys nuevas en fases futuras sin romper load de bundles antiguos). Validación estricta de 8 keys queda para Phase 5 cuando se compare bundles
 
 ### Pending Todos
 
@@ -154,6 +165,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T05:41:56Z
-Stopped at: Phase 03 cerrada code-side (3/3 plans). 03-03 delta: `tests/test_pipeline_e2e.py` (155L, 2 tests) compone `ids.preprocess` (03-01) + `ids.features.add_segment` (03-02) en flujo CRISP-DM Fase 3 completo — add_segment → stratified_split → build_preprocess_pipeline → fit_resample (SMOTE balancea train 320/320) → save_pipeline → load_pipeline → `pipe[:-1].transform(X_test)` (patrón canónico imblearn para excluir resampler). 121 passed + 3 skipped, cero regresión. Rule 1 deviation: `pipe.transform()` lanza AttributeError cuando SMOTE es último step → slicing `pipe[:-1]` es la forma canónica heredable a Phase 4 y 6. Rule 1 #2: shape `== 4` (3 num + 1 OHE monocategórico LAN), no `== 5`. Commit GREEN `9b4c1bd` (sin --no-verify, single plan Wave 2). MODEL-PREP-03 satisfecho via e2e + schema parity test (03-02).
-Resume file: Phase 04 (Modelado — RF + XGBoost + Autoencoder k=5 CV) desbloqueada. Correr `/gsd:research-phase` sobre threshold autoencoder (split benign train/val/test tripartito, criterio percentil 95 vs 99) antes de planificar detalle — research flag pendiente desde Phase 3 cierre. Patrón establecido: `build_preprocess_pipeline` reusable en training notebooks; scoring sobre holdout usa `pipe[:-1].transform(X_test)` (documentado en `tests/test_pipeline_e2e.py` comentario inline). Notebook `02_preparation.ipynb` + `data/models/preprocess.pkl` físico diferidos al lab UD Windows Python 3.11 (mismo patrón Phase 2 02-02 gate NBTEST=1) — thin wrapper sobre APIs ya testeadas.
+Last session: 2026-04-19T06:14:00Z
+Stopped at: Phase 04 plan 01 cerrado (1/4 plans). 04-01 delta: submódulo `src/ids/models/` inicializado con `run_stratified_cv` (StratifiedKFold k=5, shuffle=True, random_state=SEED, scoring='f1_macro', n_jobs=1) + `ModelBundle` TypedDict 8-keys (model, model_type, label_encoder, feature_names, sklearn_version, threshold, saved_at, cv_mean_f1) + `save/load_model_bundle` con auto-detección `.pkl` (joblib.dump/load) / `.keras` (model.save + sidecar `{stem}.meta.json` con JSON default=str para scalars numpy). `tests/conftest.py` +50L append-only con 3 markers nuevos (`skip_if_no_sklearn/xgboost/tensorflow`) preservando `skip_if_no_nfstream`. 5 tests nuevos (2 CV + 3 bundle) pasan en verde; full suite 126 passed + 3 skipped (cero regresión sobre baseline 121+3). TDD RED `9591888` → GREEN `7774ca6`. Rule 1 deviation: `from conftest import` → `from tests.conftest import` (patrón Phase 3 02-02). MODEL-TRAIN-04 infra-side satisfecho.
+Resume file: Phase 04 plans 04-02 (RF + XGBoost — puede usar `.pkl` + `run_stratified_cv`) y 04-03 (Autoencoder — `.keras` + threshold percentil 95/99 en VAL) desbloqueados y pueden correr en paralelo (Wave 2) — sin conflicto sobre `__init__.py` porque no hay aggregator re-export. Plan 04-04 (notebook `03_training.ipynb`) queda en Wave 3 esperando los 3 trainers. Research flag threshold autoencoder sigue abierto para consumo en 04-03. Patrón establecido: consumidores importan directo `from ids.models.cross_val import run_stratified_cv` + `from ids.models.bundle import save_model_bundle, ModelBundle`.

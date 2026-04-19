@@ -37,7 +37,7 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 - [ ] **MODEL-TRAIN-01**: `notebooks/03_training.ipynb` entrena un Random Forest dentro de `imblearn.Pipeline` con `StratifiedKFold(k=5)`
 - [ ] **MODEL-TRAIN-02**: El mismo notebook entrena un XGBoost dentro de `imblearn.Pipeline` con `StratifiedKFold(k=5)`
 - [ ] **MODEL-TRAIN-03**: El mismo notebook entrena un Autoencoder en Keras 3 / TensorFlow 2.21 exclusivamente sobre tráfico benigno (train/val split interno) con threshold de reconstrucción determinado en validación (percentil 95 o 99)
-- [ ] **MODEL-TRAIN-04**: Los tres modelos se serializan a `data/models/{random_forest,xgboost,autoencoder}.{pkl|keras}` con metadatos (LabelEncoder, `feature_names`, `sklearn_version`)
+- [x] **MODEL-TRAIN-04**: Los tres modelos se serializan a `data/models/{random_forest,xgboost,autoencoder}.{pkl|keras}` con metadatos (LabelEncoder, `feature_names`, `sklearn_version`) — *infra-side completed in 04-01 (`src/ids/models/bundle.py::ModelBundle` TypedDict 8-keys {model, model_type, label_encoder, feature_names, sklearn_version, threshold, saved_at, cv_mean_f1} + `save_model_bundle` con auto-detect `.pkl` joblib / `.keras` model.save + sidecar `{stem}.meta.json` + `load_model_bundle` simétrico con ValueError explícito en 4 rutas de failure; 3 tests passing gated @skip_if_no_sklearn; serialización concreta a `data/models/{random_forest,xgboost}.pkl` llega en 04-02 y `data/models/autoencoder.keras` en 04-03)*
 - [ ] **MODEL-EVAL-01**: `notebooks/04_evaluation.ipynb` produce una tabla comparativa con Precision, Recall, F1-score y **FPR (False Positive Rate)** por modelo sobre el 20% de holdout
 - [ ] **MODEL-EVAL-02**: Notebook incluye matrices de confusión, curvas ROC y PR por modelo y por clase
 - [ ] **MODEL-EVAL-03**: Notebook selecciona el modelo ganador por criterio "mejor F1 con menor FPR" (alineado con paper Sección VI-E) y exporta `data/models/winner.pkl` (pipeline completo)
@@ -160,7 +160,7 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | MODEL-TRAIN-01 | Phase 4 | Pending |
 | MODEL-TRAIN-02 | Phase 4 | Pending |
 | MODEL-TRAIN-03 | Phase 4 | Pending |
-| MODEL-TRAIN-04 | Phase 4 | Pending |
+| MODEL-TRAIN-04 | Phase 4 | Completed infra-side in 04-01 (ModelBundle 8-keys + save/load_model_bundle with auto-detect .pkl/.keras; 3 tests); concrete artifacts produced by 04-02 (RF+XGB .pkl) and 04-03 (AE .keras) |
 | MODEL-EVAL-01 | Phase 5 | Pending |
 | MODEL-EVAL-02 | Phase 5 | Pending |
 | MODEL-EVAL-03 | Phase 5 | Pending |

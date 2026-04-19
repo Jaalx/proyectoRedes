@@ -96,7 +96,7 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 04-01-PLAN.md — Infra compartida `ids.models` (cross_val + bundle + skip markers) — Wave 1
+- [x] 04-01-PLAN.md — Infra compartida `ids.models` (cross_val + bundle + skip markers) — Wave 1 — **completed 2026-04-19** (5 tests passed; full suite 126 passed + 3 skipped sin regresión; `run_stratified_cv` + `ModelBundle` 8-keys TypedDict + `save/load_model_bundle` con auto-detect `.pkl`/`.keras` + 3 skip markers apendizados; MODEL-TRAIN-04 infra-side satisfied; 04-02 y 04-03 desbloqueados para Wave 2 paralelo; 2 commits RED→GREEN (`9591888` + `7774ca6`))
 - [ ] 04-02-PLAN.md — `train_rf` + `train_xgb` dentro de imblearn.Pipeline con k=5 CV — Wave 2 (paralelo con 04-03)
 - [ ] 04-03-PLAN.md — `train_autoencoder` Keras benign-only + threshold p95 — Wave 2 (paralelo con 04-02)
 - [ ] 04-04-PLAN.md — `notebooks/03_training.ipynb` + NBTEST=1 gate — Wave 3
@@ -164,7 +164,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN | 5/5 automated (01-04 partial: DATA-02 physical capture pending-user-action at lab UD) | Automated portion complete | 2026-04-19 |
 | 2. Comprensión de los Datos (EDA) | 2/2 (02-01 helpers + 02-02 notebook) | Complete | 2026-04-19 |
 | 3. Preparación de Datos y Extracción de Features | 3/3 (Wave 1: 03-01 ids.preprocess + 03-02 ids.features paralelo; Wave 2: 03-03 e2e integration) | Complete (notebook + .pkl diferidos al lab UD, mismo patrón Phase 2) | 2026-04-19 |
-| 4. Modelado — RF + XGBoost + Autoencoder (k=5 CV) | 0/4 | Not started | - |
+| 4. Modelado — RF + XGBoost + Autoencoder (k=5 CV) | 1/4 (Wave 1: 04-01 shared infra `ids.models.*` ✓; Wave 2: 04-02 + 04-03 paralelo pendientes; Wave 3: 04-04 notebook pendiente) | In progress | 2026-04-19 (04-01 only) |
 | 5. Evaluación, Selección del Ganador y Diferenciadores | 0/TBD | Not started | - |
 | 6. Despliegue A — Fachada de Inferencia, API REST y Persistencia | 0/TBD | Not started | - |
 | 7. Despliegue B — Dashboard Streamlit Multipágina | 0/TBD | Not started | - |
