@@ -121,3 +121,32 @@ skip_if_no_shap = pytest.mark.skipif(
     not _has_shap(),
     reason="shap no instalado (opcional; pip install shap==0.51.0 para activarlo)",
 )
+
+
+# --- Markers Phase 7 (07-01) -----------------------------------------
+# Dashboard Streamlit consume 4 endpoints FastAPI via httpx + renderiza 3
+# figures Plotly. Aunque plotly está pineado a 6.7.0 en requirements.txt, el
+# marker existe por simetría con los otros (permite que dev hosts sin plotly
+# todavía corran el resto del suite sin colectar error).
+#
+# Mismo patrón que los markers anteriores: dev host sin la dep skipea graceful;
+# lab UD Python 3.11 con todas las deps instaladas corre los tests en verde.
+
+def _has_plotly() -> bool:
+    """plotly 6.7.0; puro Python pero pesado (~10 MB). Puede faltar en dev
+    host minimal o entornos CI acotados.
+
+    Capturamos ``Exception`` por simetría con los markers anteriores aunque
+    plotly rara vez lanza no-ImportError al import.
+    """
+    try:
+        import plotly  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+skip_if_no_plotly = pytest.mark.skipif(
+    not _has_plotly(),
+    reason="plotly no instalado (pin 6.7.0 en requirements.txt)",
+)
