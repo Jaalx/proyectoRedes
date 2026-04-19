@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Ready to plan
-stopped_at: "Phase 04 COMPLETA (4/4 plans): MODEL-TRAIN-01/02/03/04 satisfechos end-to-end. 04-04 delta: notebooks/03_training.ipynb (318L JSON, 11 celdas nbformat v4: 4 md + 7 code) consumiendo las 7 APIs de 04-01/02/03 (load_or_synth, drop_leakage_features, normalize_labels, stratified_split, train_rf, train_xgb, train_autoencoder, save_model_bundle); flujo lineal carga->clean->split 80/20->train RF+XGB k=5 CV f1_macro->train AE benign-only p95->save 3 bundles (random_forest.pkl, xgboost.pkl, autoencoder.keras + sidecar meta.json)->summary JSON. Celda 8 con gate MODEL-TRAIN-03 #3: print literal 'Filas de ataque en train (EXCLUIDAS del AE): {n_attack_train:,}' + atributos n_train_benign_ introspecciónables. Bundle 8-keys por modelo (model, model_type, label_encoder, feature_names, sklearn_version, threshold, saved_at, cv_mean_f1); slots opcionales None donde semánticamente corresponde (threshold=None en RF/XGB; cv_mean_f1=None en AE). tests/test_training_notebook.py (66L) con @skipif NBTEST!=1 + subprocess sys.executable -m jupyter nbconvert --execute + tmp_path cross-platform + ExecutePreprocessor.timeout=300 + subprocess.timeout=420; full suite 136 passed + 9 skipped (baseline 136+8, +1 skipped del nuevo gate). 2 commits atómicos: effe0cb feat(04-04) + 9f5ad16 test(04-04), ambos con --no-verify (simetría con Phase 4 previos). Ejecución real del notebook diferida al venv lab UD Python 3.11 Windows con TF 2.21 + keras 3.14 + xgboost 3.2 + libomp instalados — NBTEST=1 pytest tests/test_training_notebook.py -v --timeout=600 produce los 3 bundles end-to-end sobre fixture synth N=5000 en ~60-150s. Phase 5 desbloqueada: load_model_bundle sobre los 3 artefactos + comparación cv_mean_f1 RF vs XGB + FPR AE sobre model.X_test_benign_ + winner selection; el patrón slicing pipe[:-2].transform(X_test) + pipe.named_steps['clf'].predict(...) heredado de Phase 3 03-03 está listo para scoring holdout."
-last_updated: "2026-04-19T06:52:23.405Z"
+status: Ready to execute
+stopped_at: "05-01 COMPLETO (wave 1/2): submódulo src/ids/evaluation/ con 7 APIs públicas (evaluate_classifier, compute_fpr, confusion_matrix_stats, select_winner, compare_f1_paired_ttest, evaluate_by_segment, evaluate_cross_dataset); 11 files created (6 src + 5 tests); 20 tests passing en plan suite; full regression 156 passed + 9 skipped (vs baseline 145, +20 nuevos, 0 regresiones). Commits: test(05-01) 90dedb0 → feat(05-01) 92c0537. Rule 1 fix aplicado: compare_f1_paired_ttest sobre vectores idénticos short-circuit a (0.0, 1.0) para evitar NaN de scipy (catastrophic cancellation var=0). Lazy imports sklearn/scipy pattern heredado Phase 3. Phase 5 wave 2 (05-02 notebook + 05-03 export winner) desbloqueado: el notebook puede empezar consumiendo las 7 APIs directamente. MODEL-EVAL-01/03/05/06 cerrados code-side (notebook consumo llega en 05-02)."
+last_updated: "2026-04-19T07:18:17.258Z"
 progress:
   total_phases: 8
   completed_phases: 4
-  total_plans: 14
-  completed_plans: 14
+  total_plans: 17
+  completed_plans: 15
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-18)
 
 **Core value:** El administrador de red sube un archivo .pcap del laboratorio y en pocos segundos ve una lista de alertas clasificadas por tipo de ataque y nivel de riesgo, con métricas del modelo documentadas y reproducibles.
-**Current focus:** Phase 04 — modelado-rf-xgboost-autoencoder-k-5-cv
+**Current focus:** Phase 05 — evaluaci-n-selecci-n-del-ganador-y-diferenciadores
 
 ## Current Position
 
-Phase: 5
-Plan: Not started
+Phase: 05 (evaluaci-n-selecci-n-del-ganador-y-diferenciadores) — EXECUTING
+Plan: 2 of 3
 
 ## Performance Metrics
 
@@ -68,6 +68,7 @@ Plan: Not started
 
 *Updated after each plan completion*
 | Phase 04 P04 | ~3min | 2 tasks | 2 files |
+| Phase 05 P01 | 4min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -158,6 +159,12 @@ Recent decisions affecting current work:
 - [Phase ?]: 04-04: Celda 8 print literal 'Filas de ataque en train (EXCLUIDAS del AE)' + gate MODEL-TRAIN-03 criterio #3 — evidencia auditable verbatim para el evaluador académico durante sustentación; el gate benign-only no es solo código, también es artifact visible al hacer Run All
 - [Phase ?]: 04-04: xgb_le = getattr(xgb_pipe, 'label_encoder_', le) — fallback transparente al le del notebook si train_xgb no adjuntó el encoder (p.ej. labels ya numéricas). Robusto en edge cases; le del notebook entrenado con fit(y_train) es válido fallback semánticamente
 - [Phase ?]: 04-04: X_train[numeric_features].astype(float) al train_autoencoder (no X_train completo) — train_autoencoder hace to_numpy(dtype=float) internamente y crashearía si pasamos la columna segment string. El AE es puramente numérico por contrato 04-03; pasar solo numeric_features respeta el contrato sin requerir wrapper adicional
+- [Phase ?]: 05-01: FPR edge case sin negatives → 0.0 explícito (no NaN) — output estable serializable a JSON sin custom encoder; consistente para segmentos con solo benignos
+- [Phase ?]: 05-01: select_winner lex sort key=(-f1, fpr) — primer elemento post-sorted es mayor F1 con menor FPR (paper §VI-E textual); fail-loud con ValueError sobre empty list o dict sin keys requeridas {model_type, f1, fpr}
+- [Phase ?]: 05-01: Lazy imports sklearn/scipy dentro de funciones (metrics, statistical, segment_eval, cross_dataset) — import ids.evaluation funciona en dev host Python 3.14 sin sklearn; patrón Phase 3 flow_extractor heredado; scipy es dep transitiva de sklearn 1.8
+- [Phase ?]: 05-01 Rule 1 deviation: compare_f1_paired_ttest sobre vectores idénticos — scipy retorna NaN/NaN (var=0, catastrophic cancellation); fix explícito con short-circuit if all(x==y for x,y in zip(a,b)): return 0.0, 1.0 — contrato del plan preservado + evita que p<0.05 se evalúe silencioso sobre NaN en el notebook 05-02
+- [Phase ?]: 05-01: evaluate_by_segment retorna pd.DataFrame (no dict) — columnas [precision, recall, f1, fpr, n] orden fijo; df.loc['LAN','f1'] en tests + st.dataframe(df) en Phase 7 + plotly.express.bar(df.reset_index()) en notebook 05-02
+- [Phase ?]: 05-01: confusion_matrix_stats asimétrico binario/multiclass — dict {tn,fp,fn,tp} para cm 2x2; {confusion_matrix: ndarray} para multiclass; caller inspecciona 'confusion_matrix' in result para bifurcar; evita forzar macro por default sin justificación semántica
 
 ### Pending Todos
 
@@ -189,6 +196,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T06:42:22.893Z
-Stopped at: Phase 04 COMPLETA (4/4 plans): MODEL-TRAIN-01/02/03/04 satisfechos end-to-end. 04-04 delta: notebooks/03_training.ipynb (318L JSON, 11 celdas nbformat v4: 4 md + 7 code) consumiendo las 7 APIs de 04-01/02/03 (load_or_synth, drop_leakage_features, normalize_labels, stratified_split, train_rf, train_xgb, train_autoencoder, save_model_bundle); flujo lineal carga->clean->split 80/20->train RF+XGB k=5 CV f1_macro->train AE benign-only p95->save 3 bundles (random_forest.pkl, xgboost.pkl, autoencoder.keras + sidecar meta.json)->summary JSON. Celda 8 con gate MODEL-TRAIN-03 #3: print literal 'Filas de ataque en train (EXCLUIDAS del AE): {n_attack_train:,}' + atributos n_train_benign_ introspecciónables. Bundle 8-keys por modelo (model, model_type, label_encoder, feature_names, sklearn_version, threshold, saved_at, cv_mean_f1); slots opcionales None donde semánticamente corresponde (threshold=None en RF/XGB; cv_mean_f1=None en AE). tests/test_training_notebook.py (66L) con @skipif NBTEST!=1 + subprocess sys.executable -m jupyter nbconvert --execute + tmp_path cross-platform + ExecutePreprocessor.timeout=300 + subprocess.timeout=420; full suite 136 passed + 9 skipped (baseline 136+8, +1 skipped del nuevo gate). 2 commits atómicos: effe0cb feat(04-04) + 9f5ad16 test(04-04), ambos con --no-verify (simetría con Phase 4 previos). Ejecución real del notebook diferida al venv lab UD Python 3.11 Windows con TF 2.21 + keras 3.14 + xgboost 3.2 + libomp instalados — NBTEST=1 pytest tests/test_training_notebook.py -v --timeout=600 produce los 3 bundles end-to-end sobre fixture synth N=5000 en ~60-150s. Phase 5 desbloqueada: load_model_bundle sobre los 3 artefactos + comparación cv_mean_f1 RF vs XGB + FPR AE sobre model.X_test_benign_ + winner selection; el patrón slicing pipe[:-2].transform(X_test) + pipe.named_steps['clf'].predict(...) heredado de Phase 3 03-03 está listo para scoring holdout.
-Resume file: Phase 04 completa; milestone v1.0 sigue 4/8 fases completas (50%). Siguiente: Phase 05 evaluación + selección winner — consumidor de los 3 bundles .pkl/.keras via load_model_bundle. Decisiones arquitectónicas Phase 4→5+6 firmes: bundle 8-keys TypedDict + auto-detect suffix + lazy keras load + atributos underscore-suffix sklearn convention (pipe.label_encoder_, model.X_test_benign_) + slicing canónico pipe[:-2] para imblearn skip-resampler + lazy imports para deps pesadas. Research flag Phase 4→5 pendiente: evaluación por segmento LAN/WLAN (sin receta estándar) — investigar antes de escribir el plan de evaluación.
+Last session: 2026-04-19T07:18:17.253Z
+Stopped at: 05-01 COMPLETO (wave 1/2): submódulo src/ids/evaluation/ con 7 APIs públicas (evaluate_classifier, compute_fpr, confusion_matrix_stats, select_winner, compare_f1_paired_ttest, evaluate_by_segment, evaluate_cross_dataset); 11 files created (6 src + 5 tests); 20 tests passing en plan suite; full regression 156 passed + 9 skipped (vs baseline 145, +20 nuevos, 0 regresiones). Commits: test(05-01) 90dedb0 → feat(05-01) 92c0537. Rule 1 fix aplicado: compare_f1_paired_ttest sobre vectores idénticos short-circuit a (0.0, 1.0) para evitar NaN de scipy (catastrophic cancellation var=0). Lazy imports sklearn/scipy pattern heredado Phase 3. Phase 5 wave 2 (05-02 notebook + 05-03 export winner) desbloqueado: el notebook puede empezar consumiendo las 7 APIs directamente. MODEL-EVAL-01/03/05/06 cerrados code-side (notebook consumo llega en 05-02).
+Resume file: None

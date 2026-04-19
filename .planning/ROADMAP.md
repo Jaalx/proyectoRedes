@@ -114,7 +114,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 05-01-PLAN.md — Submódulo `src/ids/evaluation/` (metrics + winner + statistical + segment_eval + cross_dataset) + 13 tests unitarios sobre fixtures sintéticos (MODEL-EVAL-01, MODEL-EVAL-03, MODEL-EVAL-05, MODEL-EVAL-06) — Wave 1
+- [x] 05-01-PLAN.md — Submódulo `src/ids/evaluation/` (metrics + winner + statistical + segment_eval + cross_dataset) + 13 tests unitarios sobre fixtures sintéticos (MODEL-EVAL-01, MODEL-EVAL-03, MODEL-EVAL-05, MODEL-EVAL-06) — Wave 1
 - [ ] 05-02-PLAN.md — Notebook `notebooks/04_evaluation.ipynb` (13+ celdas CRISP-DM Fase 5) + NBTEST=1 gate + marker `skip_if_no_shap` + `docs/limitaciones.md` (7 brechas paper-vs-código) + `docs/model_metrics.md` + `docs/architecture.md` (MODEL-EVAL-01..07, DOC-02, DOC-03) — Wave 2 (consume 05-01)
 - [ ] 05-03-PLAN.md — CLI standalone `scripts/export_winner.py` + 5 tests subprocess — failsafe de regeneración de `data/models/winner.pkl` sin abrir Jupyter (MODEL-EVAL-03) — Wave 2 (paralelo con 05-02; cero overlap de archivos)
 
