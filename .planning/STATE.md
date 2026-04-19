@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Ready to execute
-stopped_at: "05-02 COMPLETO (wave 2/2 paralelo con 05-03): notebooks/04_evaluation.ipynb (15 celdas nbformat v4 = 7 md + 8 code, 585 líneas JSON) consume ids.evaluation (05-01) + ids.models.bundle (Phase 4) + ids.preprocess.splits (Phase 3) + ids.eda (Phase 2) → tabla 3x5 P/R/F1/Accuracy/FPR + CMs abs+norm + ROC/PR + paired t-test RF vs XGB + SHAP TreeExplainer try/except + select_winner + save_model_bundle → data/models/winner.pkl + evaluate_by_segment LAN/WLAN + evaluate_cross_dataset gated sobre DATA_CAPTURES/*.pcap + summary JSON final. Test gate NBTEST=1 con timeout 300s/420s (skipea por default 1 skipped). conftest.py +30 líneas: 5º marker skip_if_no_shap (simetría try/except Exception). 3 docs en español (audiencia académica): docs/limitaciones.md 123L (DOC-02 — 7 brechas paper-vs-código reconciliadas: WLAN sin entreno, LSTM no implementado, 94.3% baseline, notifs dashboard-only, capturas propias degradadas, RSSI ausente, validación prod futuro + tabla impacto + 2 brechas operativas); docs/model_metrics.md 74L (MODEL-EVAL-07 — placeholder 4 tablas poblado en runtime); docs/architecture.md 138L (DOC-03 — mermaid + ASCII fallback + 11 submódulos por fase + 7 decisiones arquitectónicas). Full regression 146 passed + 13 skipped (0 regresiones; el +5 skip_if_no_shap marker de este plan colisiona con los 3 tests futuros que lo consumirán). 3 commits atómicos: feat(05-02) 2d007ea conftest → feat(05-02) 29c3dc0 notebook+test → docs(05-02) bce48fa docs — todos --no-verify por paralelismo con 05-03 (zero overlap: 05-02 owns notebooks/04*.ipynb, docs/*.md, conftest append, test_evaluation_notebook.py; 05-03 owns scripts/export_winner.py + test_winner_export.py). MODEL-EVAL-01..07 + DOC-02 + DOC-03 cerrados. Phase 5 completa (3/3 plans)."
-last_updated: "2026-04-19T13:53:11Z"
+status: Ready to plan
+stopped_at: "05-02 COMPLETO (wave 2/2 paralelo con 05-03): notebooks/04_evaluation.ipynb (15 celdas nbformat v4 = 7 md + 8 code, 585 JSON líneas) + tests/test_evaluation_notebook.py (NBTEST=1 gate, timeout 300s/420s) + tests/conftest.py +30L (5º marker skip_if_no_shap) + docs/limitaciones.md 123L (DOC-02 — 7 brechas paper-vs-código reconciliadas en español: WLAN sin entreno, LSTM no impl, 94.3% baseline, notifs dashboard-only, capturas propias degradadas, RSSI ausente, validación prod futuro) + docs/model_metrics.md 74L (MODEL-EVAL-07 placeholder) + docs/architecture.md 138L (DOC-03 mermaid + ASCII + 11 submódulos + 7 decisiones). Notebook consume 7 APIs ids.evaluation (05-01) + load/save_model_bundle (Phase 4) + stratified_split (Phase 3) con SEED=42 → holdout bit-a-bit idéntico a 03_training; tabla 3x5 P/R/F1/Accuracy/FPR; CMs abs+norm + ROC + PR; paired t-test RF vs XGB con 5-fold CV re-score sobre pipes cargados; SHAP TreeExplainer try/except opcional; select_winner + save_model_bundle → winner.pkl (o .keras + pointer sentinel si gana AE); evaluate_by_segment LAN/WLAN + plotly bar; evaluate_cross_dataset gated sobre DATA_CAPTURES/*.pcap; summary JSON final. Full regression 146 passed + 13 skipped (0 regresiones). 3 commits atómicos --no-verify: feat(05-02) 2d007ea conftest → feat(05-02) 29c3dc0 notebook+test → docs(05-02) bce48fa 3 docs. MODEL-EVAL-01..07 + DOC-02 + DOC-03 cerrados. Phase 5 COMPLETE (3/3 plans). Next: Phase 6 (API FastAPI + ids.inference + SQLite storage)."
+last_updated: "2026-04-19T13:59:14.685Z"
 progress:
   total_phases: 8
   completed_phases: 5
@@ -23,8 +23,8 @@ See: .planning/PROJECT.md (updated 2026-04-18)
 
 ## Current Position
 
-Phase: 05 (evaluaci-n-selecci-n-del-ganador-y-diferenciadores) — COMPLETE
-Plan: 3 of 3 (05-01 + 05-02 + 05-03 all complete)
+Phase: 6
+Plan: Not started
 Next: Phase 6 (API + inference + SQLite storage)
 
 ## Performance Metrics
