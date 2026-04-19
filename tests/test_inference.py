@@ -185,3 +185,282 @@ def test_flows_fixture_has_required_numeric_features() -> None:
         assert col in df.columns, f"missing column {col!r}"
     # unicidad de flow_id
     assert df["flow_id"].is_unique
+
+
+# ---- classify_flows -------------------------------------------------
+
+
+def test_classify_flows_returns_alert_records(monkeypatch, tmp_path) -> None:
+    """3 flujos (1 benign + 2 attacks) → 2 AlertRecords (benigno skippeado)."""
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(df, persist=False)
+    assert len(alerts) == 2
+    assert all(isinstance(a, AlertRecord) for a in alerts)
+
+
+def test_classify_flows_skips_benign(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(df, persist=False)
+    assert all(a.label != "benign" for a in alerts)
+
+
+def test_classify_flows_risk_levels(monkeypatch, tmp_path) -> None:
+    """scorer.score contracts:
+
+    - dos con conf ~0.9 → base "medio" + promote → "alto"
+    - deauth_80211 con conf >=0.9 → base "crítico" + promote clamp → "crítico"
+    """
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(df, persist=False)
+    by_label = {a.label: a for a in alerts}
+    assert by_label["dos"].risk_level == "alto"
+    assert by_label["deauth_80211"].risk_level == "crítico"
+
+
+def test_classify_flows_attaches_segment_wlan(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(df, persist=False, segment="WLAN")
+    assert all(a.segment == "WLAN" for a in alerts)
+
+
+def test_classify_flows_default_segment_is_lan(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(df, persist=False)
+    assert all(a.segment == "LAN" for a in alerts)
+
+
+def test_classify_flows_timestamp_iso8601(monkeypatch, tmp_path) -> None:
+    from datetime import datetime
+
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(df, persist=False)
+    for a in alerts:
+        # Python 3.11+ fromisoformat acepta 'Z' sufijo; en 3.12 lo normalizamos
+        parsed = datetime.fromisoformat(a.timestamp.replace("Z", "+00:00"))
+        assert parsed is not None
+
+
+def test_classify_flows_confidence_is_probability(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(df, persist=False)
+    for a in alerts:
+        assert 0.0 <= a.confidence <= 1.0
+
+
+def test_classify_flows_persist_false_no_db_created(monkeypatch, tmp_path) -> None:
+    db = tmp_path / "never.db"
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        inference.classify_flows(df, persist=False, db_path=db)
+    assert not db.exists()
+
+
+def test_classify_flows_persist_true_inserts_alerts(monkeypatch, tmp_path) -> None:
+    """persist=True abre tx, inserta alerts, cierra run con status='ok'."""
+    from ids.storage import get_connection, list_alerts
+
+    db = tmp_path / "t.db"
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(df, persist=True, db_path=db, segment="LAN")
+    assert len(alerts) == 2
+    with get_connection(db) as conn:
+        persisted = list_alerts(conn)
+    assert len(persisted) == 2
+    labels = {r["label"] for r in persisted}
+    assert labels == {"dos", "deauth_80211"}
+
+
+def test_classify_flows_persist_true_creates_run(monkeypatch, tmp_path) -> None:
+    from ids.storage import get_connection
+
+    db = tmp_path / "t.db"
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        inference.classify_flows(
+            df, persist=True, db_path=db, source="api:/classify"
+        )
+    with get_connection(db) as conn:
+        rows = conn.execute("SELECT * FROM runs;").fetchall()
+    assert len(rows) == 1
+    assert rows[0]["source"] == "api:/classify"
+    assert rows[0]["n_flows"] == 3
+    assert rows[0]["n_alerts"] == 2
+    assert rows[0]["status"] == "ok"
+    assert rows[0]["finished_at"] is not None
+
+
+def test_classify_flows_persist_records_events_including_benign(
+    monkeypatch, tmp_path
+) -> None:
+    """Todos los flujos van a `events` (incluso benign), solo ataques van a `alerts`."""
+    from ids.storage import get_connection, count_events
+
+    db = tmp_path / "t.db"
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        inference.classify_flows(df, persist=True, db_path=db)
+    with get_connection(db) as conn:
+        assert count_events(conn) == 3
+
+
+def test_classify_flows_empty_df_returns_empty_list(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    empty = pd.DataFrame()
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(empty, persist=False)
+    assert alerts == []
+
+
+def test_classify_flows_injects_missing_features_as_zero(
+    monkeypatch, tmp_path
+) -> None:
+    """Si el DF no tiene f3/f4, se rellenan con 0 y la inferencia procede."""
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = pd.DataFrame(
+        {
+            "flow_id": ["x1"],
+            "f1": [0.95],
+            "f2": [500.0],
+        }
+    )
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(df, persist=False)
+    assert len(alerts) == 1
+    assert alerts[0].label == "dos"
+
+
+def test_classify_flows_generates_flow_id_if_missing(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = pd.DataFrame({"f1": [0.2, 0.95, 0.99], "f2": [10.0, 20.0, 30.0]})
+    with pytest.warns(RuntimeWarning):
+        alerts = inference.classify_flows(df, persist=False)
+    flow_ids = [a.flow_id for a in alerts]
+    assert all(fid.startswith("flow-") for fid in flow_ids)
+
+
+def test_classify_flows_does_not_import_fastapi() -> None:
+    """Anti-drift: inference.py NO depende de FastAPI.
+
+    Si este test falla, alguien agregó ``import fastapi`` al módulo — romper
+    el gate anti-drift del paper §VII.
+    """
+    src = Path("src/ids/inference.py").read_text(encoding="utf-8")
+    assert "import fastapi" not in src.lower()
+    assert "from fastapi" not in src.lower()
+    assert "streamlit" not in src.lower()
+
+
+def test_classify_flows_storage_import_is_lazy_when_persist_false(
+    monkeypatch, tmp_path
+) -> None:
+    """persist=False NO debe importar ids.storage (test con spy en get_connection)."""
+    import ids.storage
+
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    original = ids.storage.get_connection
+    calls = {"n": 0}
+
+    def tracked(*args, **kwargs):
+        calls["n"] += 1
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(ids.storage, "get_connection", tracked)
+
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        inference.classify_flows(df, persist=False)
+    assert calls["n"] == 0  # persist=False → storage intocado
+
+
+def test_classify_flows_rollbacks_on_insert_failure(monkeypatch, tmp_path) -> None:
+    """Si insert_alert lanza, la transacción rollbackea — 0 filas persistidas.
+
+    El context manager ``get_connection`` ejecuta ``rollback()`` en cualquier
+    excepción (STORE-03). Tanto ``alerts`` como ``events`` y ``runs`` creados
+    en la misma tx deben desaparecer.
+    """
+    from ids.storage import get_connection
+    import ids.storage.queries as queries_mod
+
+    db = tmp_path / "t.db"
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+
+    def broken_insert_alert(conn, alert):
+        raise RuntimeError("simulated DB failure")
+
+    # Parchar al nivel del submódulo `queries` porque `classify_flows` hace
+    # `from ids.storage import insert_alert` — pero el módulo `ids.storage`
+    # re-exporta directamente el nombre desde `queries`, y `classify_flows`
+    # re-resuelve el símbolo cada call via lazy import.
+    monkeypatch.setattr(queries_mod, "insert_alert", broken_insert_alert)
+    import ids.storage as storage_pkg
+
+    monkeypatch.setattr(storage_pkg, "insert_alert", broken_insert_alert)
+
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning), pytest.raises(RuntimeError):
+        inference.classify_flows(df, persist=True, db_path=db)
+
+    # La conexión se cerró con rollback → no filas persistidas. init_db()
+    # crea el schema en una tx separada (ya committeada) por lo que el archivo
+    # existe, pero las tablas están vacías.
+    assert db.exists()
+    with get_connection(db) as conn:
+        n_alerts = conn.execute("SELECT COUNT(*) FROM alerts;").fetchone()[0]
+        n_runs = conn.execute("SELECT COUNT(*) FROM runs;").fetchone()[0]
+    assert n_alerts == 0
+    # El run tambien se rollbackea por estar en la misma tx
+    assert n_runs == 0
+
+
+def test_classify_flows_uses_cached_model_across_calls(monkeypatch, tmp_path) -> None:
+    """Dos calls a classify_flows reutilizan el mismo bundle cacheado (API-06)."""
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    calls = {"n": 0}
+    original = inference._make_mock_bundle
+
+    def tracked():
+        calls["n"] += 1
+        return original()
+
+    monkeypatch.setattr(inference, "_make_mock_bundle", tracked)
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        inference.classify_flows(df, persist=False)
+        inference.classify_flows(df, persist=False)
+    assert calls["n"] == 1
+
+
+def test_classify_flows_source_recorded_in_run(monkeypatch, tmp_path) -> None:
+    """El parámetro `source` se persiste en runs.source para auditoría."""
+    from ids.storage import get_connection
+
+    db = tmp_path / "t.db"
+    monkeypatch.setattr(inference, "WINNER_PATH", tmp_path / "nope.pkl")
+    df = _flows_df()
+    with pytest.warns(RuntimeWarning):
+        inference.classify_flows(
+            df, persist=True, db_path=db, source="api:/upload:sample.pcap"
+        )
+    with get_connection(db) as conn:
+        source = conn.execute("SELECT source FROM runs;").fetchone()[0]
+    assert source == "api:/upload:sample.pcap"
