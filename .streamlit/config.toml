@@ -1,0 +1,29 @@
+# Configuración Streamlit para el dashboard IDS — DASH-08.
+#
+# maxUploadSize en MB. Valor 1024 = 1 GB — necesario para capturas .pcap
+# de larga duración del laboratorio UD (hasta varias horas de tráfico
+# WLAN 802.11). Default de Streamlit = 200 MB, insuficiente para algunas
+# capturas del paper §VI-A.
+#
+# Gate de seguridad paralelo: el backend FastAPI (Phase 6) también
+# rechaza uploads gigantes vía python-multipart — dos techos
+# independientes (defensa en profundidad).
+
+[server]
+maxUploadSize = 1024
+
+# Bind seguro por default — previene el prompt de Windows Defender
+# Firewall en el lab UD (mismo criterio que API-07: uvicorn bindea a
+# 127.0.0.1). El dashboard solo lo usa el evaluador en la misma máquina.
+address = "127.0.0.1"
+port = 8501
+headless = true
+
+[browser]
+# No enviar analytics a Streamlit Cloud (sustentación académica offline).
+gatherUsageStats = false
+
+[theme]
+# Tema default de Streamlit es suficiente (07-CONTEXT.md: theming fuera
+# de scope). Dejamos vacío para que herede el modo auto-detección del
+# SO del evaluador.
