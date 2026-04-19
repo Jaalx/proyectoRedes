@@ -54,7 +54,11 @@ Plans:
   3. El notebook contiene una celda markdown "Dropped Features" que lista las 7 columnas eliminadas con la justificación de leakage para cada una
   4. `data/raw/cicids2017/` se integra como script descargable validando hash y las 2 capturas propias están anotadas en el notebook con su procedimiento de captura
   5. La celda final del notebook imprime un resumen cuantitativo (filas totales, % benign, % por ataque) que servirá de baseline para Phase 3
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Helpers `src/ids/eda/{loader,inspect}.py` + 20 tests unitarios (fixture sintético, drop_leakage_features, normalize_labels, inspect_issues) — Wave 1
+- [ ] 02-02-PLAN.md — Notebook `notebooks/01_eda.ipynb` (26 celdas CRISP-DM Fase 2: Known Dataset Issues Engelen, 7 Dropped Features, integración WLAN, resumen JSON) + test condicional NBTEST=1 — Wave 2
 
 **Research flag**: Antes de planificar Phase 3, correr `/gsd:research-phase` para decidir entre original CICFlowMeter vs. Engelen fork vs. NFStream — los 21 bugs documentados interactúan con la elección del extractor de features y hay que pinnear una versión exacta.
 
@@ -147,7 +151,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN | 5/5 automated (01-04 partial: DATA-02 physical capture pending-user-action at lab UD) | Automated portion complete | 2026-04-19 |
-| 2. Comprensión de los Datos (EDA) | 0/TBD | Not started | - |
+| 2. Comprensión de los Datos (EDA) | 0/2 | Planned | - |
 | 3. Preparación de Datos y Extracción de Features | 0/TBD | Not started | - |
 | 4. Modelado — RF + XGBoost + Autoencoder (k=5 CV) | 0/TBD | Not started | - |
 | 5. Evaluación, Selección del Ganador y Diferenciadores | 0/TBD | Not started | - |
