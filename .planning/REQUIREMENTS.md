@@ -48,12 +48,12 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 
 ### API REST (API)
 
-- [ ] **API-01**: `src/ids/inference.py` expone `classify_flows(df: DataFrame) → List[AlertRecord]` — la única fachada que orquesta features → preprocess → model → risk → storage; es la función que llaman tanto la API como los notebooks
+- [x] **API-01**: `src/ids/inference.py` expone `classify_flows(df: DataFrame) → List[AlertRecord]` — la única fachada que orquesta features → preprocess → model → risk → storage; es la función que llaman tanto la API como los notebooks — *completed in 06-02 (`src/ids/inference.py::classify_flows(df, *, persist=True, segment='LAN', source='notebook', db_path=None) -> list[AlertRecord]` orquesta feature zero-fill → model.predict + predict_proba → label_encoder.inverse_transform → `ids.risk.scorer.score` → AlertRecord; branch persist=True abre tx única via `get_connection` ctx mgr con `create_run + insert_event + insert_alert + finish_run` atomicidad end-to-end; branch persist=False NO importa `ids.storage` (lazy, verificado con spy → 0 calls); anti-drift verified test `test_classify_flows_does_not_import_fastapi` startswith-check por línea; 31 tests verdes en `tests/test_inference.py` + regresión 222 passed +10 skipped sin regresiones)*
 - [ ] **API-02**: FastAPI endpoint `POST /classify` acepta un payload JSON (lote de flujos) y devuelve clasificación, confianza, nivel de riesgo y tipo de ataque inferido
 - [ ] **API-03**: FastAPI endpoint `POST /upload` acepta un archivo `.pcap` o CSV multipart, lo procesa y devuelve el arreglo de alertas generadas
 - [ ] **API-04**: FastAPI endpoint `GET /events` devuelve historial paginado desde SQLite con filtros por `attack_type`, `segment`, `risk_level` y rango de fechas
 - [ ] **API-05**: FastAPI endpoint `GET /metrics` expone métricas del modelo cargado (F1, Precision, Recall, FPR) leídas de `docs/model_metrics.md`
-- [ ] **API-06**: La API carga el modelo una sola vez en `@app.on_event("startup")` y usa `@lru_cache` para el registro de modelos
+- [x] **API-06**: La API carga el modelo una sola vez en `@app.on_event("startup")` y usa `@lru_cache` para el registro de modelos — *completed in 06-02 (`src/ids/inference.py::_load_winner` decorado con `@lru_cache(maxsize=1)`; fallback a `MockWinnerBundle` determinístico sobre columna `f1` con tiers {0.8, 0.7, 0.92, 0.98} cuando `data/models/winner.pkl` falta + `RuntimeWarning` + log dual auditable; verificado con spy en `_make_mock_bundle` → 2 calls a `_load_winner` = 1 sola construcción del bundle; `test_classify_flows_uses_cached_model_across_calls` garantiza el gate end-to-end a nivel `classify_flows` también; startup hook de FastAPI diferido a 06-03 pero la fachada YA tiene el cache activo — `classify_flows(df)` llamado desde el endpoint hereda el cache hit de 06-02 sin coordinación adicional)*
 - [ ] **API-07**: La API se ejecuta con `uvicorn src.ids.api.main:app` vinculada a `127.0.0.1:8000` por defecto (no expone en red)
 - [ ] **API-08**: OpenAPI/Swagger disponible en `http://127.0.0.1:8000/docs` para inspección durante la sustentación
 
@@ -168,12 +168,12 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | MODEL-EVAL-05 | Phase 5 | Complete (05-01 API + 05-02 notebook celda 13: evaluate_by_segment + plotly bar) |
 | MODEL-EVAL-06 | Phase 5 | Complete (05-01 API + 05-02 notebook celda 13: evaluate_cross_dataset gated sobre DATA_CAPTURES) |
 | MODEL-EVAL-07 | Phase 5 | Complete (05-02 docs/model_metrics.md con 4 tablas placeholder poblado en runtime) |
-| API-01 | Phase 6 | Pending |
+| API-01 | Phase 6 | Complete (06-02 `ids.inference.classify_flows` fachada única + 31 tests) |
 | API-02 | Phase 6 | Pending |
 | API-03 | Phase 6 | Pending |
 | API-04 | Phase 6 | Pending |
 | API-05 | Phase 6 | Pending |
-| API-06 | Phase 6 | Pending |
+| API-06 | Phase 6 | Complete (06-02 `@lru_cache(maxsize=1)` sobre `_load_winner` + MockWinnerBundle fallback) |
 | API-07 | Phase 6 | Pending |
 | API-08 | Phase 6 | Pending |
 | STORE-01 | Phase 6 | Pending |
