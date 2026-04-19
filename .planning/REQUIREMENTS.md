@@ -19,7 +19,7 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 
 - [ ] **DATA-01**: Script que descarga el dataset CICIDS2017 (CSVs oficiales o LYCOS-IDS2017 con labels corregidos) a `data/raw/cicids2017/` y valida el hash de los archivos
 - [ ] **DATA-02**: Capturas propias en formato `.pcap` realizadas en el laboratorio UD con equipos Cisco 2900 y Catalyst 2960 para al menos dos ataques WLAN: desautenticación 802.11 y evil twin. Archivos versionados en `data/raw/captures/`
-- [ ] **DATA-03**: Notebook documenta el procedimiento de captura (herramienta, interfaz, modo monitor, duración) y las limitaciones de la adquisición
+- [x] **DATA-03**: Procedimiento de adquisición documentado y codificado — parte dataset CICIDS2017/LYCOS en `scripts/download_data.py` con SHA256 + provenance JSON (completado por 01-03); parte captura WLAN en `docs/capture_procedure.md` (completado por 01-04)
 - [ ] **DATA-04**: Módulo `src/ids/features/flow_extractor.py` que extrae features de flujo desde un `.pcap` usando NFStream con un esquema alineado con CICIDS2017
 - [ ] **DATA-05**: Función/módulo que agrega la columna `segment ∈ {LAN, WLAN}` a los flujos (LAN para CICIDS2017, WLAN para capturas propias) para habilitar evaluación segmentada
 
@@ -66,9 +66,9 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 
 ### Clasificación de Riesgo (RISK)
 
-- [ ] **RISK-01**: `src/ids/risk/scorer.py` es una función pura `score(label, confidence, attack_type) → {bajo, medio, alto, crítico}` sin efectos secundarios
-- [ ] **RISK-02**: La tabla de decisión está documentada — por ejemplo: benigno→N/A, anomalía + confianza<0.6→bajo, DoS/port scan→medio, ARP spoof/evil twin→alto, deauth + confianza>0.9→crítico
-- [ ] **RISK-03**: Tests unitarios cubren todas las ramas de la tabla de decisión (coverage de ramas)
+- [x] **RISK-01**: `src/ids/risk/scorer.py` es una función pura `score(label, confidence, attack_type) → {bajo, medio, alto, crítico}` sin efectos secundarios
+- [x] **RISK-02**: La tabla de decisión está documentada — por ejemplo: benigno→N/A, anomalía + confianza<0.6→bajo, DoS/port scan→medio, ARP spoof/evil twin→alto, deauth + confianza>0.9→crítico
+- [x] **RISK-03**: Tests unitarios cubren todas las ramas de la tabla de decisión (coverage de ramas)
 
 ### Dashboard (DASH)
 
@@ -148,7 +148,7 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | SETUP-05 | Phase 1 | Completed (01-01) |
 | DATA-01 | Phase 2 | Pending |
 | DATA-02 | Phase 1 | Pending |
-| DATA-03 | Phase 1 | Pending |
+| DATA-03 | Phase 1 | Completed (01-03 dataset side + 01-04 capture side) |
 | DATA-04 | Phase 3 | Pending |
 | DATA-05 | Phase 3 | Pending |
 | MODEL-EDA-01 | Phase 2 | Pending |
@@ -180,9 +180,9 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | STORE-02 | Phase 6 | Pending |
 | STORE-03 | Phase 6 | Pending |
 | STORE-04 | Phase 6 | Pending |
-| RISK-01 | Phase 1 | Pending |
-| RISK-02 | Phase 1 | Pending |
-| RISK-03 | Phase 1 | Pending |
+| RISK-01 | Phase 1 | Complete (01-02) |
+| RISK-02 | Phase 1 | Complete (01-02) |
+| RISK-03 | Phase 1 | Complete (01-02) |
 | DASH-01 | Phase 7 | Pending |
 | DASH-02 | Phase 7 | Pending |
 | DASH-03 | Phase 7 | Pending |

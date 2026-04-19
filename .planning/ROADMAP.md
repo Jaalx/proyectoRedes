@@ -37,9 +37,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 - [x] 01-01-PLAN.md — Scaffolding paquete `ids` + `requirements.txt` pineado + `run.py` multiplataforma (SETUP-01..05) — **completed 2026-04-18**
-- [ ] 01-02-PLAN.md — Risk scorer pure function + tests parametrizados + `docs/risk_matrix.md` (RISK-01..03)
-- [ ] 01-03-PLAN.md — `scripts/download_data.py` con SHA256 + provenance JSON para LYCOS-IDS2017 (DATA-03)
-- [ ] 01-04-PLAN.md — `docs/capture_procedure.md` + captura física deauth 802.11 + benigna WLAN (DATA-02, DATA-03) — gated by lab access
+- [x] 01-02-PLAN.md — Risk scorer pure function + tests parametrizados + `docs/risk_matrix.md` (RISK-01..03) — **completed 2026-04-19**
+- [x] 01-03-PLAN.md — `scripts/download_data.py` con SHA256 + provenance JSON para LYCOS-IDS2017 (DATA-03) — **completed 2026-04-19**
+- [~] 01-04-PLAN.md — `docs/capture_procedure.md` + captura física deauth 802.11 + benigna WLAN (DATA-02, DATA-03) — **automated portion complete 2026-04-19**; DATA-02 physical capture awaiting lab UD access (7-step user guide in `01-04-SUMMARY.md`)
 - [ ] 01-05-PLAN.md — `README.md` en español (3 comandos + troubleshooting Windows) (DOC-01)
 
 **Gate crítico**: Viabilidad de las capturas WLAN — acceso al lab UD + NIC en modo monitor confirmados. Si falla, escalar al docente Octavio Salcedo antes de entrar a Phase 2 (opciones: ajustar alcance WLAN, buscar dataset WLAN alternativo, reducir a solo deauth).
@@ -146,7 +146,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN | 1/5 | In progress | - |
+| 1. Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN | 4/5 (01-04 partial: DATA-02 physical capture pending user) | In progress | - |
 | 2. Comprensión de los Datos (EDA) | 0/TBD | Not started | - |
 | 3. Preparación de Datos y Extracción de Features | 0/TBD | Not started | - |
 | 4. Modelado — RF + XGBoost + Autoencoder (k=5 CV) | 0/TBD | Not started | - |
