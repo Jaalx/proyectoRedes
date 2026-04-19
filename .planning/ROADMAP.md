@@ -93,7 +93,13 @@ Plans:
   3. El autoencoder fue entrenado exclusivamente sobre `X_train[y_train == 'BENIGN']` (verificado con una celda de assert) y el threshold `reconstruction_error_threshold` se calculó sobre el split de validación (NO sobre el test set), con su valor impreso explícitamente
   4. Cada `.pkl`/`.keras` cargado con `joblib.load` (o `keras.load_model`) retorna un dict o bundle con las claves `model`, `label_encoder`, `feature_names`, `sklearn_version` (aplica el bundle a RF/XGBoost; el autoencoder incluye adicionalmente `threshold` y `percentile_used`)
   5. `python -c "from ids.models.registry import load_model; m = load_model('random_forest'); print(m['model'].classes_)"` retorna las clases esperadas en una venv limpia
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 04-01-PLAN.md — Infra compartida `ids.models` (cross_val + bundle + skip markers) — Wave 1
+- [ ] 04-02-PLAN.md — `train_rf` + `train_xgb` dentro de imblearn.Pipeline con k=5 CV — Wave 2 (paralelo con 04-03)
+- [ ] 04-03-PLAN.md — `train_autoencoder` Keras benign-only + threshold p95 — Wave 2 (paralelo con 04-02)
+- [ ] 04-04-PLAN.md — `notebooks/03_training.ipynb` + NBTEST=1 gate — Wave 3
 
 ### Phase 5: Evaluación, Selección del Ganador y Diferenciadores
 **Goal**: Ejecutar CRISP-DM Fase 5 con la métrica que más pesa en la nota: **FPR** al lado de Precision/Recall/F1, sobre el 20% held-out del split estratificado. Seleccionar ganador según "mayor F1 con menor FPR" (criterio explícito del paper Sección VI-E) y exportar `winner.pkl` con el pipeline de preprocesamiento empaquetado. Añadir los tres diferenciadores de alto ROI para sustentación: SHAP (`TreeExplainer`), desglose métrico por `segment ∈ {LAN, WLAN}` — el gráfico que demuestra la contribución académica — y evaluación cross-dataset sobre las capturas propias documentando honestamente la degradación. Redactar DOC-02 con la sección "Limitaciones" que reconcilia las 7 brechas paper-vs-código (WLAN sin entrenamiento, LSTM mencionado no implementado, 94.3% como baseline referenciado, notificaciones limitadas al dashboard, métricas sobre capturas propias, features RSSI/management-frame ausentes, validación en producción como trabajo futuro).
@@ -158,7 +164,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 1. Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN | 5/5 automated (01-04 partial: DATA-02 physical capture pending-user-action at lab UD) | Automated portion complete | 2026-04-19 |
 | 2. Comprensión de los Datos (EDA) | 2/2 (02-01 helpers + 02-02 notebook) | Complete | 2026-04-19 |
 | 3. Preparación de Datos y Extracción de Features | 3/3 (Wave 1: 03-01 ids.preprocess + 03-02 ids.features paralelo; Wave 2: 03-03 e2e integration) | Complete (notebook + .pkl diferidos al lab UD, mismo patrón Phase 2) | 2026-04-19 |
-| 4. Modelado — RF + XGBoost + Autoencoder (k=5 CV) | 0/TBD | Not started | - |
+| 4. Modelado — RF + XGBoost + Autoencoder (k=5 CV) | 0/4 | Not started | - |
 | 5. Evaluación, Selección del Ganador y Diferenciadores | 0/TBD | Not started | - |
 | 6. Despliegue A — Fachada de Inferencia, API REST y Persistencia | 0/TBD | Not started | - |
 | 7. Despliegue B — Dashboard Streamlit Multipágina | 0/TBD | Not started | - |
