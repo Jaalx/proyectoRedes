@@ -72,7 +72,12 @@ Plans:
   3. `python -c "import joblib; p = joblib.load('data/models/preprocess.pkl'); print(p)"` carga el pipeline sin errores en una venv recién creada
   4. `pytest tests/test_features.py::test_schema_parity` pasa: extraer features de un `.pcap` fixture con `flow_extractor.extract(path)` produce un DataFrame columna-a-columna compatible con el subset de CICIDS2017 usado para entrenar
   5. El DataFrame final tiene la columna `segment` con valores `LAN` (para filas de CICIDS2017) y `WLAN` (para filas de las capturas propias) y es re-cargable desde `data/interim/*.parquet`
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Submódulo `ids.preprocess` (pipeline imblearn + stratified_split + joblib bundle) + 14 tests unitarios (MODEL-PREP-01, MODEL-PREP-02) — Wave 1
+- [ ] 03-02-PLAN.md — Submódulo `ids.features` (schema CICIDS2017 + NFStream→rename + add_segment + flow_extractor lazy import) + scapy fixture + skip_if_no_nfstream marker + 12 tests (DATA-04, DATA-05, MODEL-PREP-03) — Wave 1 (paralelo con 03-01)
+- [ ] 03-03-PLAN.md — Test integración e2e `test_pipeline_e2e.py` — compone 03-01 + 03-02 end-to-end sobre fixture sintético in-memory (MODEL-PREP-03 anti-regression) — Wave 2
 
 **Research flag**: Antes de planificar Phase 4, correr `/gsd:research-phase` sobre la metodología de threshold del autoencoder — split benign train/val/test tripartito, criterio para elegir percentil 95 vs 99, y cómo empaquetar el threshold como parte del artefacto del modelo.
 
@@ -152,7 +157,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN | 5/5 automated (01-04 partial: DATA-02 physical capture pending-user-action at lab UD) | Automated portion complete | 2026-04-19 |
 | 2. Comprensión de los Datos (EDA) | 2/2 (02-01 helpers + 02-02 notebook) | Complete | 2026-04-19 |
-| 3. Preparación de Datos y Extracción de Features | 0/TBD | Not started | - |
+| 3. Preparación de Datos y Extracción de Features | 0/3 | Not started | - |
 | 4. Modelado — RF + XGBoost + Autoencoder (k=5 CV) | 0/TBD | Not started | - |
 | 5. Evaluación, Selección del Ganador y Diferenciadores | 0/TBD | Not started | - |
 | 6. Despliegue A — Fachada de Inferencia, API REST y Persistencia | 0/TBD | Not started | - |
