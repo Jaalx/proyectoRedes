@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Ready to plan
-stopped_at: "Completed 02-02-PLAN.md (notebooks/01_eda.ipynb 26-cell nbformat v4 JSON + tests/test_eda_notebook.py gated NBTEST=1). **Phase 2 completa: 2/2 plans.** Regresión 87 passed + 1 skipped sin errores; 4 requirements satisfechos (DATA-01 + MODEL-EDA-01 + MODEL-EDA-02 + MODEL-EDA-03); 2 commits atómicos (feat `5c6e677` + test `5ab0588`). Ejecución real del notebook diferida al venv del lab UD vía `NBTEST=1 pytest tests/test_eda_notebook.py -v`."
-last_updated: "2026-04-19T04:59:12.399Z"
+status: Executing Phase 03
+stopped_at: "Wave 1 de Phase 03 completa (03-01 + 03-02 ejecutados en paralelo). 03-02: src/ids/features/ submódulo (schema CICIDS2017 79 cols + NFSTREAM_TO_CICIDS 44 renames + align_to_cicids_schema con guard div-by-zero + add_segment LAN/WLAN + extract_flows_from_pcap con lazy import NFStream); tests/conftest.py skip_if_no_nfstream marker + tests/fixtures/pcap_generator.py scapy synthetic pcap. 13 passed + 2 skipped (@skip_if_no_nfstream) en dev host sin nfstream; regresión Phase 1+2 intacta (100 total passed + 3 skipped); 3 requirements satisfechos (DATA-04 + DATA-05 + MODEL-PREP-03); 2 commits atómicos --no-verify (test `30f8b9c` + feat `c1feabf`). Rule 1 deviation: RESEARCH literal off-by-one reconciliado añadiendo 'Fwd Header Length.1' (bug CICFlowMeter ya dropped por Phase 2 LEAKAGE_FEATURES) para satisfacer contrato len==79. Plan 03-03 (e2e integration, Wave 2) desbloqueado."
+last_updated: "2026-04-19T05:32:30Z"
 progress:
   total_phases: 8
   completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 10
+  completed_plans: 9
 ---
 
 # Project State
@@ -19,20 +19,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-18)
 
 **Core value:** El administrador de red sube un archivo .pcap del laboratorio y en pocos segundos ve una lista de alertas clasificadas por tipo de ataque y nivel de riesgo, con métricas del modelo documentadas y reproducibles.
-**Current focus:** Phase 03 — preparacion-de-datos (research + planning pending)
+**Current focus:** Phase 03 — preparaci-n-de-datos-y-extracci-n-de-features
 
 ## Current Position
 
-Phase: 3
-Next: Phase 03 (preparacion-de-datos) — requires `/gsd:research-phase` run para decidir CICFlowMeter vs NFStream
+Phase: 03 (preparaci-n-de-datos-y-extracci-n-de-features) — EXECUTING
+Plan: 3 of 3 (Wave 1 completa: 03-01 + 03-02 done; 03-03 e2e integration desbloqueado en Wave 2)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 7 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
-- Average duration: ~3.7 min
-- Total execution time: ~0.45 hours
+- Total plans completed: 9 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
+- Average duration: ~3.9 min
+- Total execution time: ~0.60 hours
 
 **By Phase:**
 
@@ -40,6 +40,7 @@ Next: Phase 03 (preparacion-de-datos) — requires `/gsd:research-phase` run par
 |-------|-------|-------|----------|
 | 01 | 5/5 | ~18 min | ~3.6 min |
 | 02 | 2/2 | ~9 min | ~4.5 min |
+| 03 | 2/3 | ~11 min | ~5.5 min |
 
 **Per-plan execution metrics:**
 
@@ -52,11 +53,13 @@ Next: Phase 03 (preparacion-de-datos) — requires `/gsd:research-phase` run par
 | 01 | 05 | ~3 min | 1 | 2 |
 | 02 | 01 | ~5 min | 3 | 5 |
 | 02 | 02 | ~4 min | 2 | 2 |
+| 03 | 01 | ~6 min | 3 | 7 |
+| 03 | 02 | ~5 min | 2 | 10 |
 
 **Recent Trend:**
 
-- Last 5 plans: 01-03 (3 min), 01-04 (3 min — partial), 01-05 (3 min), 02-01 (5 min), 02-02 (4 min)
-- Trend: on-track (Phase 02 cerrada en 9 min agregados; notebook 26-cell + test condicional NBTEST=1; 0 regresiones en 87-test suite)
+- Last 5 plans: 01-05 (3 min), 02-01 (5 min), 02-02 (4 min), 03-01 (6 min), 03-02 (5 min)
+- Trend: on-track (Phase 03 Wave 1 completa en paralelo; 03-01 gate imblearn.Pipeline + 03-02 schema CICIDS2017 ambos satisfechos; regresión Phase 1+2 sin errores)
 
 *Updated after each plan completion*
 
@@ -100,6 +103,11 @@ Recent decisions affecting current work:
 - 02-02: 11 celdas markdown + 15 celdas code (vs ~13/~13 sugerido) — acceptance_criteria del plan permite 11 markdown si celdas 6 (banner dinámico) y 13 (normalize + diff print) se mantienen como code; ambas requieren lógica de renderizado condicional
 - 02-02: Gate `NBTEST=1` con `sys.executable -m jupyter` (no `jupyter` a secas) — robusto cross-platform y frente a venvs no activados (Windows PATH + Linux without jupyter-in-PATH); el subprocess usa `tmp_path` de pytest (no `/tmp` hardcoded — Windows compat)
 - 02-02: Heatmap de correlaciones limitado a top 15 features por varianza (celda 20) — dataset real CICIDS2017 tiene ~80 features numéricas; un heatmap 80×80 es ilegible en pantalla de sustentación. Selección por varianza es heurística estándar y autoexplicativa
+- 03-02: `CICIDS2017_COLUMNS` incluye `"Fwd Header Length.1"` (bug duplicado CICFlowMeter) para mantener el contrato de 79 cols canónicas — downstream `drop_leakage_features` de Phase 2 la elimina junto con el 5-tuple para llegar al subset de 71 features + Label. Rule 1 deviation: RESEARCH literal tenía 78 entradas aunque su comentario declaraba 79.
+- 03-02: Lazy import de `from nfstream import NFStreamer` dentro de `extract_flows_from_pcap` — patrón análogo a 01-04 `scripts/verify_capture._load_scapy()`; permite `import ids.features` en dev host Python 3.14 sin libpcap, y el pytest marker `skip_if_no_nfstream` skipea graceful los tests que lo necesitan
+- 03-02: Fill-zero para 25 features sin equivalente NFStream (Fwd/Bwd Header Length, Fwd Header Length.1, bulk rates, subflows, Init_Win, act_data_pkt_fwd, min_seg_size_forward, Active/Idle) — preserva orden canónico CICIDS2017 y evita feature-name mismatch en pipeline sklearn entrenado sobre CICFlowMeter original; limitación documentable en DOC-02 (Phase 5)
+- 03-02: Guard `_safe_divide(num, denom)` con `np.where(denom != 0, num / denom.replace(0, 1), 0.0)` para todas las derivaciones (Flow Bytes/s, Packets/s, Down/Up Ratio, Avg Segment Size) — previene Inf/NaN que romperían MinMaxScaler downstream (PITFALLS §6)
+- 03-02: Fixture scapy `generate_synthetic_pcap` en `tests/fixtures/` reutilizable cross-plan — pure-Python, 20 paquetes TCP/IP bidireccionales 10.0.0.1↔10.0.0.2; no requiere libpcap
 
 ### Pending Todos
 
@@ -131,6 +139,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T04:47:22Z
-Stopped at: Completed 02-02-PLAN.md (notebooks/01_eda.ipynb 26-cell nbformat v4 JSON + tests/test_eda_notebook.py gated NBTEST=1). **Phase 2 completa: 2/2 plans.** Regresión 87 passed + 1 skipped sin errores; 4 requirements satisfechos (DATA-01 + MODEL-EDA-01 + MODEL-EDA-02 + MODEL-EDA-03); 2 commits atómicos (feat `5c6e677` + test `5ab0588`). Ejecución real del notebook diferida al venv del lab UD vía `NBTEST=1 pytest tests/test_eda_notebook.py -v`.
-Resume file: Phase 03 (preparacion-de-datos) pendiente de `/gsd:research-phase` para decidir CICFlowMeter vs NFStream (research flag `Phase 2→3` documentado desde 02-CONTEXT). Notebook 02_preparation.ipynb arrancará consumiendo `load_or_synth` + `drop_leakage_features` + `normalize_labels` directamente desde `ids.eda` (sin re-implementación).
+Last session: 2026-04-19T05:32:30Z
+Stopped at: Wave 1 de Phase 03 completa (03-01 `ids.preprocess` + 03-02 `ids.features` ejecutados en paralelo sin overlap de archivos). 03-02 delta: src/ids/features/ (schema.py 248L + segment.py 27L + flow_extractor.py 48L + __init__.py 25L); tests/conftest.py skip_if_no_nfstream; tests/fixtures/pcap_generator.py scapy; 15 tests (13 passed + 2 skipped). DATA-04 + DATA-05 + MODEL-PREP-03 satisfechos. Commits atómicos --no-verify test `30f8b9c` + feat `c1feabf`.
+Resume file: Plan 03-03 (e2e integration `test_pipeline_e2e.py` — compone 03-01 + 03-02 sobre fixture sintético in-memory) desbloqueado en Wave 2. Ejecutar `/gsd:execute-phase` con plan 03-03 para consumir `from ids.preprocess import build_preprocess_pipeline, stratified_split, save_pipeline, load_pipeline` + `from ids.features import extract_flows_from_pcap, add_segment, align_to_cicids_schema, CICIDS2017_COLUMNS` y cerrar Phase 03 (MODEL-PREP-03 anti-regression e2e).

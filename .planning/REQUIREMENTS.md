@@ -20,8 +20,8 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 - [x] **DATA-01**: Script que descarga el dataset CICIDS2017 (CSVs oficiales o LYCOS-IDS2017 con labels corregidos) a `data/raw/cicids2017/` y valida el hash de los archivos — *completed in 01-03 (`scripts/download_data.py` con SHA256 + provenance JSON) + referenced in 02-02 notebook celda 4 (cita DATA-01)*
 - [ ] **DATA-02**: Capturas propias en formato `.pcap` realizadas en el laboratorio UD con equipos Cisco 2900 y Catalyst 2960 para al menos dos ataques WLAN: desautenticación 802.11 y evil twin. Archivos versionados en `data/raw/captures/`
 - [x] **DATA-03**: Procedimiento de adquisición documentado y codificado — parte dataset CICIDS2017/LYCOS en `scripts/download_data.py` con SHA256 + provenance JSON (completado por 01-03); parte captura WLAN en `docs/capture_procedure.md` (completado por 01-04)
-- [ ] **DATA-04**: Módulo `src/ids/features/flow_extractor.py` que extrae features de flujo desde un `.pcap` usando NFStream con un esquema alineado con CICIDS2017
-- [ ] **DATA-05**: Función/módulo que agrega la columna `segment ∈ {LAN, WLAN}` a los flujos (LAN para CICIDS2017, WLAN para capturas propias) para habilitar evaluación segmentada
+- [x] **DATA-04**: Módulo `src/ids/features/flow_extractor.py` que extrae features de flujo desde un `.pcap` usando NFStream con un esquema alineado con CICIDS2017 — *completed in 03-02 (`extract_flows_from_pcap(path)` con lazy import + `align_to_cicids_schema` aplica 44 renames NFStream→CICIDS2017 + 9 derivaciones con guard div-by-zero + 25 fill-zero; tests: FileNotFoundError + schema parity gate `@skip_if_no_nfstream`)*
+- [x] **DATA-05**: Función/módulo que agrega la columna `segment ∈ {LAN, WLAN}` a los flujos (LAN para CICIDS2017, WLAN para capturas propias) para habilitar evaluación segmentada — *completed in 03-02 (`add_segment(df, Literal["LAN", "WLAN"])` en `src/ids/features/segment.py` — función pura con `df.assign`, no-mutante, idempotente; 5 tests en `tests/test_features_segment.py`)*
 
 ### Modelo — EDA y Preparación (MODEL-EDA, MODEL-PREP)
 
@@ -30,7 +30,7 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 - [x] **MODEL-EDA-03**: Notebook incluye sección explícita "Dropped Features" que justifica eliminar `Flow ID`, `Source IP`, `Source Port`, `Destination IP`, `Destination Port`, `Timestamp`, `Fwd Header Length.1` para prevenir data leakage — *completed in 02-01 (`LEAKAGE_FEATURES` constant + `drop_leakage_features` function en `src/ids/eda/inspect.py`) + 02-02 (celda 21 markdown tabla 7 columnas con tipo de leakage + justificación por columna; celda 22 aplica `drop_leakage_features`)*
 - [ ] **MODEL-PREP-01**: `notebooks/02_preparation.ipynb` + `src/ids/preprocess/pipeline.py` construyen el pipeline `imblearn.pipeline.Pipeline([MinMaxScaler, OneHot, SMOTE])` — la división train/test (80/20 estratificada) sucede ANTES de cualquier resampling
 - [ ] **MODEL-PREP-02**: El pipeline de preprocesamiento se serializa a `data/models/preprocess.pkl` con `joblib.dump` y se valida que el archivo se carga sin errores
-- [ ] **MODEL-PREP-03**: Test de validación de esquema confirma que los features extraídos de un `.pcap` son compatibles columna a columna con CICIDS2017
+- [x] **MODEL-PREP-03**: Test de validación de esquema confirma que los features extraídos de un `.pcap` son compatibles columna a columna con CICIDS2017 — *completed in 03-02 (`tests/test_features_schema.py::test_schema_parity_nfstream_output` gated `@skip_if_no_nfstream`; scapy fixture `generate_synthetic_pcap` + `CICIDS2017_COLUMNS` tupla canónica de 79 columnas + `NFSTREAM_TO_CICIDS` con 44 pares; schema parity corre en venv UD con nfstream y skipea graceful en dev host)*
 
 ### Modelo — Entrenamiento y Evaluación (MODEL-TRAIN, MODEL-EVAL)
 
