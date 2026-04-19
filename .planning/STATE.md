@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Executing Phase 06
-stopped_at: "06-02 COMPLETO (wave 1 cerrada, paralelo con 06-01): src/ids/inference.py 442L + tests/test_inference.py 469L + tests/fixtures/flows.json 31L. classify_flows(df, *, persist=True, segment='LAN', source='notebook', db_path=None) -> list[AlertRecord] — fachada ÚNICA que notebooks y API (06-03) consumen. AlertRecord frozen dataclass (flow_id, label, confidence, attack_type, segment, risk_level, timestamp). _load_winner con @lru_cache(maxsize=1) (API-06) + fallback MockWinnerBundle determinístico con tiers {0.8, 0.7, 0.92, 0.98} — Rule 1 fix para evitar float-precision trap IEEE-754 de |f1-0.5|*2=0.8999999999999999 que dejaba 'dos' en 'medio'. Rule 1 fix también sobre test anti-drift: 'streamlit not in src' falso-positivo sobre docstring → startswith-check por línea preservado. Lazy import de ids.storage dentro de persist=True branch — tests con persist=False NO importan storage (verificado con spy en get_connection → 0 calls). Tx única via get_connection ctx mgr: create_run + insert_event (TODOS los flujos incluso benign) + insert_alert (solo risk_level != None) + finish_run status='ok' — rollback verificado borra las 3 tablas en excepción (test_classify_flows_rollbacks_on_insert_failure). Anti-drift: inference.py NO importa fastapi ni streamlit (grep-verifiable + startswith-test). Empty DataFrame retorna [] pero AÚN llama _load_winner() para emitir warning. WINNER_PATH derivado de ids.config.DATA_MODELS. 4 commits TDD --no-verify: d6ba7f0 test RED Task 1 → 6d65912 feat GREEN Task 1 → 55a4eed test RED Task 2 → 1dc4ae6 feat GREEN Task 2 + 2 Rule 1 fixes. Full regression 222 passed + 10 skipped (baseline 191+10, +31 nuevos, 0 regresiones). API-01 + API-06 cerrados. Next: 06-03 FastAPI app wire `from ids.inference import classify_flows, AlertRecord`."
-last_updated: "2026-04-19T14:31:33.000Z"
+status: Phase 06 complete — next Phase 07
+stopped_at: "06-03 COMPLETO (wave 2, Phase 6 FINISHED end-to-end): src/ids/api/{__init__, schemas, metrics_parser, main}.py (4 src, ~680L) + tests/test_api_{schemas, metrics_parser, endpoints}.py (3 tests, ~730L). FastAPI app con 4 endpoints: POST /classify (Union[ClassifyRequest, list[FlowIn]] → list[AlertOut]), POST /upload (.pcap|.csv multipart con gate 503 si nfstream no disponible), GET /events (6 filtros + pagination + total_pages ceil), GET /metrics (regex parser de docs/model_metrics.md con lru_cache tolerante a {WINNER_TYPE} placeholders). @app.on_event('startup') llama init_db + _load_winner preload (API-06 wiring); CORS allow_origins=['http://127.0.0.1:8501'] SOLO (Streamlit dashboard Phase 7); run_in_threadpool sobre classify_flows + _query events (CPU-bound no bloquea event loop); app.state.{db_path,metrics_path} override via monkeypatch para tests sin DI boilerplate. 7 schemas Pydantic v2 (FlowIn con extra='allow' para 78 features CICIDS2017, ClassifyRequest, AlertOut, EventOut, EventsPage, MetricsOut Optional[float] tolerant, ErrorOut). 63 tests (29 schemas + 6 parser + 28 endpoints TestClient). Rule 1 fix: quitar pytest.warns de tests de endpoints — @lru_cache hace que RuntimeWarning del mock fallback se emita UNA vez en startup, no per-request; validación del warning ya cubierta en test_inference.py (06-02). Smoke test live curl contra uvicorn: /docs HTTP 200, /openapi.json lista 4 paths, /classify retornó 2 AlertOut (dos→alto conf=0.92 + deauth→crítico conf=0.98), /events total=3 post-classify, /metrics placeholders null. 4 commits TDD sin --no-verify (plan 06-03 es Wave 2 único, no paralelismo): 3460ffa test RED schemas+parser → 5865542 feat GREEN schemas+parser → 2cad6c9 test RED endpoints → 87c2912 feat GREEN endpoints. Full regression 285 passed + 10 skipped (baseline 222+10, +63 nuevos, 0 regresiones). Phase 6 Success Criteria #1..5 TODOS satisfechos. API-02/03/04/05/07/08 cerrados → Phase 6 FINISHED. Next: Phase 7 dashboard Streamlit multipágina consume los 4 endpoints via httpx."
+last_updated: "2026-04-19T14:45:42.000Z"
 progress:
   total_phases: 8
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 20
-  completed_plans: 19
+  completed_plans: 20
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-18)
 
 **Core value:** El administrador de red sube un archivo .pcap del laboratorio y en pocos segundos ve una lista de alertas clasificadas por tipo de ataque y nivel de riesgo, con métricas del modelo documentadas y reproducibles.
-**Current focus:** Phase 06 — despliegue-a-fachada-de-inferencia-api-rest-y-persistencia
+**Current focus:** Phase 07 — despliegue-b-dashboard-streamlit-multipágina (next)
 
 ## Current Position
 
-Phase: 06 (despliegue-a-fachada-de-inferencia-api-rest-y-persistencia) — EXECUTING
-Plan: 3 of 3 (06-01 ✓ + 06-02 ✓ completed 2026-04-19; 06-03 FastAPI pending)
+Phase: 06 (despliegue-a-fachada-de-inferencia-api-rest-y-persistencia) — COMPLETE (3/3 plans, 2026-04-19)
+Next Phase: 07 (despliegue-b-dashboard-streamlit-multipágina) — NOT STARTED
 
 ## Performance Metrics
 
@@ -73,6 +73,7 @@ Plan: 3 of 3 (06-01 ✓ + 06-02 ✓ completed 2026-04-19; 06-03 FastAPI pending)
 | Phase 05 P02 | ~11min | 1 task | 6 files (5 created + 1 modified) |
 | Phase 06 P01 | ~12min | 2 tasks (TDD) | 7 files (6 created + 1 modified) |
 | Phase 06 P02 | ~5min | 2 tasks (TDD) | 3 files (3 created) |
+| Phase 06 P03 | ~8min | 2 tasks (TDD) | 8 files (7 created + 1 modified) |
 
 ## Accumulated Context
 
@@ -205,6 +206,18 @@ Recent decisions affecting current work:
 - 06-02: Anti-drift test con `startswith('import fastapi|from fastapi|import streamlit|from streamlit')` por LÍNEA (no `'streamlit' not in src`) — Rule 1 fix falso-positivo: la palabra aparece legítimamente en el docstring describiendo el gate. Check por línea detecta drift real (agregar un import) sin confundirse con documentación
 - 06-02: `WINNER_PATH` derivado de `ids.config.DATA_MODELS / "winner.pkl"` (no hardcodeado `"data/models/winner.pkl"`) — cross-platform consistency con patrón 06-01 `DB_PATH = ids.config.DATA / "ids.db"`; tests monkeypatchean `inference.WINNER_PATH` para forzar fallback sin mover el archivo real
 - 06-02: Commits con `--no-verify` por paralelismo con 06-01 — 06-02 toca SOLO `src/ids/inference.py` + `tests/test_inference.py` + `tests/fixtures/flows.json`; zero overlap con 06-01 (confirmado)
+- 06-03: TestClient en vez de httpx+live-uvicorn en tests — TestClient ejerce la ASGI app directo + dispara startup/shutdown hooks al entrar/salir del `with` block; zero coordinación con servidor real; cross-platform determinístico + no necesita puerto libre
+- 06-03: `Union[ClassifyRequest, list[FlowIn]]` en POST /classify — endpoint acepta 2 shapes sin breaking; dashboard Phase 7 puede usar list directo mientras CLI/curl puede usar el wrapper con segment explícito
+- 06-03: `app.state.db_path` + `app.state.metrics_path` — inyección de estado sin FastAPI Dependency Injection boilerplate; TestClient fixture sobrescribe via monkeypatch; producción usa defaults de ids.config.DB_PATH y 'docs/model_metrics.md'
+- 06-03: CORS `allow_origins=['http://127.0.0.1:8501']` SOLO (no `*`) — Streamlit dashboard Phase 7 es el único consumer legítimo del browser; producción-like aunque sea demo académica
+- 06-03: HTTPException(503) explícito cuando nfstream no está importable — gate semántico claro para dev host (vs 500 opaco); el operador sabe 'instalar nfstream en venv lab UD' sin leer traceback
+- 06-03: `Pattern='^(LAN|WLAN)$'` en Query(segment, ...) — validación Literal via regex directa en el decorador FastAPI, evita Pydantic model dummy solo para validar query params; 422 automático si no matchea
+- 06-03: `run_in_threadpool` sobre `classify_flows` + `_query` (GET /events) — CPU-bound (predict_proba) + I/O SQLite sync en endpoint async bloquea el event loop (pattern documented FastAPI docs)
+- 06-03: `parse_model_metrics` con `@lru_cache(maxsize=1)` — docs/model_metrics.md cambia con frecuencia de semanas (una vez por re-evaluación); evita releer por cada GET /metrics; cache invalidable con cache_clear() en tests
+- 06-03: `MetricsOut` con TODOS los campos numéricos Optional — docs/model_metrics.md puede tener placeholders `{WINNER_TYPE}`/`{F1_RF}` si el notebook 04_evaluation no se corrió (dev host sin venv lab UD); el endpoint responde null en lugar de crashear con 500
+- 06-03: Exception handler global NO captura HTTPException — FastAPI tiene su own handler para 4xx/5xx con respect del status_code y detail; el handler global solo intercepta excepciones genuinas no-manejadas → 500 + shape ErrorOut
+- 06-03 Rule 1 fix: removido `pytest.warns(RuntimeWarning)` de tests de endpoints — el `@lru_cache` sobre `_load_winner` hace que el warning del mock fallback se emita UNA vez (durante startup hook al entrar al `TestClient(app)` context manager), NO por request. Los subsecuentes llamados a `_load_winner()` dentro de los endpoints son cache hits que retornan el bundle sin re-emitir el warning. La validación del warning-del-mock ya está cubierta exhaustivamente en `tests/test_inference.py` (06-02, 31 tests). Los tests de endpoints aquí validan **comportamiento del endpoint**, no **emisión de warning**
+- 06-03: Commits SIN --no-verify — plan 06-03 es Wave 2 (único plan), no hay paralelismo con overlap de archivos; pre-commit hook corre sin colisión
 
 ### Pending Todos
 
@@ -236,6 +249,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T14:31:33Z
-Stopped at: 06-02 COMPLETO (wave 1 cerrada, paralelo con 06-01): `src/ids/inference.py` 442L + `tests/test_inference.py` 469L + `tests/fixtures/flows.json` 31L. `classify_flows(df, *, persist=True, segment='LAN', source='notebook', db_path=None) -> list[AlertRecord]` es la fachada ÚNICA que notebooks y API (06-03) consumen (API-01). `AlertRecord` frozen dataclass de 7 campos (flow_id, label, confidence, attack_type, segment, risk_level, timestamp). `_load_winner` con `@lru_cache(maxsize=1)` (API-06) + fallback `MockWinnerBundle` determinístico con tiers discretos `{0.8, 0.7, 0.92, 0.98}` — Rule 1 fix para float-precision trap IEEE-754 de `|f1-0.5|*2=0.8999999999999999` que dejaba `dos` en `risk_level='medio'` en vez de `'alto'`. Rule 1 fix también sobre test anti-drift: `'streamlit' not in src` daba falso-positivo por docstring → startswith-check por línea. Lazy import de `ids.storage` dentro de branch `persist=True` — tests con `persist=False` NO importan storage (verificado spy). Tx única via `get_connection` ctx mgr: `create_run + insert_event (TODOS flujos incluso benign) + insert_alert (solo risk_level!=None) + finish_run status='ok'` — rollback borra las 3 tablas en excepción (`test_classify_flows_rollbacks_on_insert_failure`). Anti-drift: inference.py NO importa fastapi ni streamlit. Empty DataFrame retorna `[]` pero llama `_load_winner()` para emitir warning. WINNER_PATH derivado de `ids.config.DATA_MODELS`. 4 commits TDD `--no-verify`: `d6ba7f0` test RED Task 1 → `6d65912` feat GREEN Task 1 → `55a4eed` test RED Task 2 → `1dc4ae6` feat GREEN Task 2 + 2 Rule 1 fixes. Full regression 222 passed + 10 skipped (baseline 191+10, +31 nuevos, 0 regresiones). API-01 + API-06 cerrados. Next: 06-03 FastAPI app `src/ids/api/` wire `from ids.inference import classify_flows, AlertRecord` con 4 endpoints + TestClient.
+Last session: 2026-04-19T14:45:42Z
+Stopped at: 06-03 COMPLETO (Wave 2, Phase 6 FINISHED end-to-end): `src/ids/api/{__init__, schemas, metrics_parser, main}.py` (~680L combinados) + `tests/test_api_{schemas, metrics_parser, endpoints}.py` (~730L combinados). FastAPI app con 4 endpoints + startup hook + CORS + global exception handler. `POST /classify` acepta `Union[ClassifyRequest, list[FlowIn]]` → `list[AlertOut]` via `run_in_threadpool(classify_flows)`. `POST /upload` acepta `.pcap` (gate 503 si nfstream no disponible) y `.csv` (pandas.read_csv), rechaza otras extensiones con 400. `GET /events` con 6 filtros Query (attack_type/segment/risk_level/date_from/date_to/run_id) + pagination (page>=1, page_size 1..1000, total_pages=ceil). `GET /metrics` via `ids.api.metrics_parser.parse_model_metrics` regex parser con `@lru_cache(maxsize=1)`; tolera placeholders `{WINNER_TYPE}` → null; FileNotFoundError → 503. `@app.on_event('startup')` llama `init_db(db_path)` + `_load_winner()` preload (API-06 wiring); si preload falla, loggea warning sin crashear (carga lazy aún funciona). CORS middleware `allow_origins=['http://127.0.0.1:8501']` SOLO (Streamlit dashboard Phase 7). `app.state.{db_path, metrics_path}` override via monkeypatch para tests sin DI boilerplate. 7 schemas Pydantic v2 con Literals LAN/WLAN + bajo/medio/alto/crítico + bounds confidence [0,1] + pagination bounds. 63 tests nuevos (29 schemas + 6 parser + 28 endpoints TestClient). Rule 1 fix: removido `pytest.warns(RuntimeWarning)` de tests de endpoints — `@lru_cache` hace que el warning del mock fallback se emita UNA vez en startup, no per-request; la validación del mock warning ya está en test_inference.py (06-02). Smoke test live con uvicorn + curl contra 4 endpoints: `/docs` HTTP 200 (Swagger UI), `/openapi.json` lista los 4 paths, `POST /classify` retorna 2 AlertOut (dos→alto conf=0.92 + deauth→crítico conf=0.98), `GET /events` total=3 post-classify, `GET /metrics` placeholders null. 4 commits TDD SIN `--no-verify` (plan 06-03 es Wave 2 único, no paralelismo): `3460ffa` test RED schemas+parser → `5865542` feat GREEN schemas+parser → `2cad6c9` test RED endpoints → `87c2912` feat GREEN endpoints. Full regression 285 passed + 10 skipped (baseline 222+10, +63 nuevos, 0 regresiones). Phase 6 Success Criteria #1..5 TODOS satisfechos. API-02/03/04/05/07/08 cerrados end-to-end → Phase 6 FINISHED. Next: Phase 7 dashboard Streamlit multipágina (`dashboard/app.py` + `dashboard/api_client.py`) consume los 4 endpoints via `httpx.Client(base_url='http://127.0.0.1:8000')`.
 Resume file: None
