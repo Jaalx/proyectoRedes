@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Phase 03 Complete (code-side 3/3; notebook + .pkl diferidos al lab UD)
-stopped_at: "Phase 03 cerrada code-side con 03-03 e2e integration. tests/test_pipeline_e2e.py (155L, 2 tests) compone ids.preprocess (03-01) + ids.features.add_segment (03-02) en el flujo completo: add_segment → stratified_split → build_preprocess_pipeline → fit_resample (SMOTE) → save_pipeline → load_pipeline → pipe[:-1].transform(X_test). Asserts: SMOTE balancea train 320/320, test set intacto (100 rows), bundle joblib round-trip con 4 keys + feature_names order preservado. 121 passed + 3 skipped (cero regresión Phase 1+2 ni 03-01/03-02). 1 commit GREEN `9b4c1bd`. Rule 1 deviation crítica: `pipe.transform(X_test)` lanza AttributeError en imblearn.Pipeline con SMOTE final-step → patrón canónico es `pipe[:-1].transform(X_test)` (slice excluye resampler); documentado inline y heredable a Phase 4 training (RF/XGB/AE scoring) + Phase 6 inference API (/classify endpoint). Notebook 02_preparation.ipynb + data/models/preprocess.pkl diferidos al venv Windows lab UD (coherente con gate NBTEST=1 de Phase 2 02-02). Phase 03 completa; Phase 04 (Modelado) desbloqueada."
-last_updated: "2026-04-19T05:41:56Z"
+status: Ready to plan
+stopped_at: "Phase 03 cerrada code-side (3/3 plans). 03-03 delta: `tests/test_pipeline_e2e.py` (155L, 2 tests) compone `ids.preprocess` (03-01) + `ids.features.add_segment` (03-02) en flujo CRISP-DM Fase 3 completo — add_segment → stratified_split → build_preprocess_pipeline → fit_resample (SMOTE balancea train 320/320) → save_pipeline → load_pipeline → `pipe[:-1].transform(X_test)` (patrón canónico imblearn para excluir resampler). 121 passed + 3 skipped, cero regresión. Rule 1 deviation: `pipe.transform()` lanza AttributeError cuando SMOTE es último step → slicing `pipe[:-1]` es la forma canónica heredable a Phase 4 y 6. Rule 1 #2: shape `== 4` (3 num + 1 OHE monocategórico LAN), no `== 5`. Commit GREEN `9b4c1bd` (sin --no-verify, single plan Wave 2). MODEL-PREP-03 satisfecho via e2e + schema parity test (03-02)."
+last_updated: "2026-04-19T05:52:42.582Z"
 progress:
   total_phases: 8
   completed_phases: 3
@@ -23,7 +23,7 @@ See: .planning/PROJECT.md (updated 2026-04-18)
 
 ## Current Position
 
-Phase: 03 (preparaci-n-de-datos-y-extracci-n-de-features) — COMPLETE (3/3 plans, code-side; notebook + .pkl diferidos al lab UD)
+Phase: 4
 Next Phase: 04 (Modelado — RF + XGBoost + Autoencoder con k=5 CV) — planning pendiente (correr `/gsd:research-phase` sobre threshold autoencoder antes de planificar detalle)
 
 ## Performance Metrics
