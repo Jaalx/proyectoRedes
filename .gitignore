@@ -1,0 +1,68 @@
+# Python / build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.cache/
+
+# Dataset — per D-16: CICIDS2017 NOT committed
+data/raw/cicids2017/
+data/interim/
+data/processed/
+
+# Models — per Phase 8 QA-03: winner.pkl WILL be committed as exception
+# NOTE: use `data/models/*` (not `data/models/`) so git can honor the `!` negations;
+# gitignore cannot re-include files whose parent directory is excluded (gitignore(5)).
+data/models/*
+!data/models/.gitkeep
+!data/models/winner.pkl
+!data/models/winner.keras
+
+# SQLite runtime DB (Phase 6)
+data/ids.db
+data/ids.db-journal
+data/ids.db-wal
+data/ids.db-shm
+
+# Uploads (FastAPI temp files — Phase 6)
+data/uploads/
+
+# OS-specific
+.AppleDouble
+.LSOverride
+desktop.ini
+
+# Secrets
+.env
+.env.local
