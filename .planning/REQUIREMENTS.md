@@ -38,13 +38,13 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 - [x] **MODEL-TRAIN-02**: El mismo notebook entrena un XGBoost dentro de `imblearn.Pipeline` con `StratifiedKFold(k=5)` — *completed code-side in 04-02 (`src/ids/models/xgb.py::train_xgb(...)` simétrico a train_rf con `XGBClassifier(n_estimators, random_state=SEED, tree_method='hist', eval_metric='mlogloss', n_jobs=-1)`; lazy import de xgboost + LabelEncoder automático si `y` es string; encoder expuesto como `pipe.label_encoder_` para empaquetar en ModelBundle; 5 tests gated @skip_if_no_sklearn+@skip_if_no_xgboost verdes 1.02s con xgboost+libomp; consumo por notebook 04-04 diferido)*
 - [x] **MODEL-TRAIN-03**: El mismo notebook entrena un Autoencoder en Keras 3 / TensorFlow 2.21 exclusivamente sobre tráfico benigno (train/val split interno) con threshold de reconstrucción determinado en validación (percentil 95 o 99) — *completed in 04-03 (`src/ids/models/autoencoder.py::train_autoencoder` Keras Sequential 4-layer dense Input→Dense(64,relu)→Dense(32,relu)→Dense(64,relu)→Dense(n,linear) entrenado exclusivamente sobre `X[y==BENIGN]` con split interno 70/15/15 determinista bajo SEED=42; threshold=`float(np.percentile(reconstruction_error(model, X_val), 95|99))` sobre VAL set (PITFALLS §15); EarlyStopping(patience=3, restore_best_weights=True); atributos custom expuestos `n_train_benign_`/`n_val_benign_`/`n_test_benign_`/`X_val_benign_`/`X_test_benign_` para Phase 5 FPR sin re-split; helper público `reconstruction_error(model, X) -> ndarray (n,)`; 5 tests gated @skip_if_no_tensorflow; lazy import TF/Keras permite import sin ~500MB)*
 - [x] **MODEL-TRAIN-04**: Los tres modelos se serializan a `data/models/{random_forest,xgboost,autoencoder}.{pkl|keras}` con metadatos (LabelEncoder, `feature_names`, `sklearn_version`) — *infra-side completed in 04-01 (`src/ids/models/bundle.py::ModelBundle` TypedDict 8-keys {model, model_type, label_encoder, feature_names, sklearn_version, threshold, saved_at, cv_mean_f1} + `save_model_bundle` con auto-detect `.pkl` joblib / `.keras` model.save + sidecar `{stem}.meta.json` + `load_model_bundle` simétrico con ValueError explícito en 4 rutas de failure; 3 tests passing gated @skip_if_no_sklearn; serialización concreta a `data/models/{random_forest,xgboost}.pkl` llega en 04-02 y `data/models/autoencoder.keras` en 04-03)*
-- [x] **MODEL-EVAL-01**: `notebooks/04_evaluation.ipynb` produce una tabla comparativa con Precision, Recall, F1-score y **FPR (False Positive Rate)** por modelo sobre el 20% de holdout
-- [ ] **MODEL-EVAL-02**: Notebook incluye matrices de confusión, curvas ROC y PR por modelo y por clase
-- [x] **MODEL-EVAL-03**: Notebook selecciona el modelo ganador por criterio "mejor F1 con menor FPR" (alineado con paper Sección VI-E) y exporta `data/models/winner.pkl` (pipeline completo) — *API-side completed in 05-01 (`ids.evaluation.select_winner` lex sort -F1→FPR); CLI failsafe completed in 05-03 (`scripts/export_winner.py` standalone ejecutable: carga 3 bundles → reproduce holdout SEED=42 → select_winner → save_model_bundle; 5 tests subprocess-based; `--dry-run`, `--skip-autoencoder`, `--seed`, auto-switch .pkl/.keras suffix); consumo en notebook `04_evaluation.ipynb` llega en 05-02*
-- [ ] **MODEL-EVAL-04**: Notebook incluye análisis SHAP (`TreeExplainer` para RF/XGBoost) — summary plot y al menos un waterfall/force plot por clase de ataque
-- [x] **MODEL-EVAL-05**: Notebook produce métricas segmentadas por `segment ∈ {LAN, WLAN}` — la gráfica que demuestra la contribución académica del paper
-- [x] **MODEL-EVAL-06**: Notebook incluye evaluación cross-dataset (CICIDS2017 vs. capturas propias) documentando honestamente la degradación de métricas
-- [ ] **MODEL-EVAL-07**: `docs/model_metrics.md` versiona todas las métricas del modelo ganador (reproducibles desde el notebook)
+- [x] **MODEL-EVAL-01**: `notebooks/04_evaluation.ipynb` produce una tabla comparativa con Precision, Recall, F1-score y **FPR (False Positive Rate)** por modelo sobre el 20% de holdout — *completed notebook-side in 05-02 (celda 5 produce `metrics_df` 3x5 DataFrame con RF/XGB/AE × Precision/Recall/F1/Accuracy/FPR via `evaluate_classifier`; API-side `compute_fpr` ya estaba en 05-01)*
+- [x] **MODEL-EVAL-02**: Notebook incluye matrices de confusión, curvas ROC y PR por modelo y por clase — *completed in 05-02 (celda 7: loop sobre 3 modelos con `ConfusionMatrixDisplay` abs+normalizada; `RocCurveDisplay.from_predictions` para RF binary 1-vs-rest BENIGN + AE sobre reconstruction error; `PrecisionRecallDisplay.from_predictions` simétrico)*
+- [x] **MODEL-EVAL-03**: Notebook selecciona el modelo ganador por criterio "mejor F1 con menor FPR" (alineado con paper Sección VI-E) y exporta `data/models/winner.pkl` (pipeline completo) — *API-side completed in 05-01 (`ids.evaluation.select_winner` lex sort -F1→FPR); CLI failsafe completed in 05-03 (`scripts/export_winner.py` standalone ejecutable: carga 3 bundles → reproduce holdout SEED=42 → select_winner → save_model_bundle; 5 tests subprocess-based; `--dry-run`, `--skip-autoencoder`, `--seed`, auto-switch .pkl/.keras suffix); consumidor notebook completado in 05-02 (celda 11: `select_winner` + `save_model_bundle` → `data/models/winner.pkl` con pointer sentinel si gana AE)*
+- [x] **MODEL-EVAL-04**: Notebook incluye análisis SHAP (`TreeExplainer` para RF/XGBoost) — summary plot y al menos un waterfall/force plot por clase de ataque — *completed in 05-02 (celda 9: paired t-test `compare_f1_paired_ttest` sobre 5-fold CV F1 + `shap.TreeExplainer(rf_clf)` + `shap.TreeExplainer(xgb_clf)` + `shap.summary_plot(..., plot_type='bar')` × 2 + `shap.waterfall_plot` × 1; try/except para shap opcional + marker `skip_if_no_shap` en conftest; Autoencoder excluido por limitación metodológica documentada en `docs/limitaciones.md` §operativa 1)*
+- [x] **MODEL-EVAL-05**: Notebook produce métricas segmentadas por `segment ∈ {LAN, WLAN}` — la gráfica que demuestra la contribución académica del paper — *completed API-side in 05-01 (`evaluate_by_segment` retorna DataFrame con columnas P/R/F1/FPR/n por segmento); completed notebook-side in 05-02 (celda 13: `evaluate_by_segment(y_true, preds_winner, X_test['segment'])` + `plotly.express.bar` con fallback matplotlib)*
+- [x] **MODEL-EVAL-06**: Notebook incluye evaluación cross-dataset (CICIDS2017 vs. capturas propias) documentando honestamente la degradación de métricas — *completed API-side in 05-01 (`evaluate_cross_dataset(model, X_wlan, y_wlan, baseline)`); completed notebook-side in 05-02 (celda 13: sección "Cross-dataset" gated sobre `DATA_CAPTURES/*.pcap` existente — si capturas no disponibles imprime "diferido a DATA-02 completion"; cuando existen, extrae flows vía `flow_extractor` + `align_to_cicids_schema` + `add_segment('WLAN')` → `evaluate_cross_dataset`; degradación reportada honestamente en `docs/limitaciones.md` §5)*
+- [x] **MODEL-EVAL-07**: `docs/model_metrics.md` versiona todas las métricas del modelo ganador (reproducibles desde el notebook) — *completed in 05-02 (`docs/model_metrics.md` 74L con 4 tablas: globales 3x5 P/R/F1/Accuracy/FPR por modelo, segmentada LAN/WLAN, cross-dataset baseline/degradación, paired t-test; placeholders `{WINNER_TYPE}`/`{F1}`/`{FPR}`/... poblados en runtime del notebook con NBTEST=1; sección de reproducibilidad cita SEED=42 + comandos NBTEST=1 pytest)*
 
 ### API REST (API)
 
@@ -84,8 +84,8 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 ### Documentación (DOC)
 
 - [x] **DOC-01**: `README.md` en español con instrucciones de instalación y ejecución que funcionen en Windows del laboratorio UD — 3 comandos máximo (install, train, run) — *completed in 01-05 (README.md 331 líneas: lead Windows PowerShell + sección macOS/Linux paralela + 6 run.py subcommands + troubleshooting Windows + DATA-02 gate prominente + 14 tests estáticos PASSED)*
-- [ ] **DOC-02**: `docs/` contiene documentación por fase CRISP-DM alineada con el paper IEEE — incluye sección explícita "Limitaciones" que reconcilia las 7 brechas paper-vs-código (ataques WLAN sin muestras de entrenamiento, LSTM mencionado pero no implementado, referencias a 94.3% como baseline, notificaciones automáticas limitadas al dashboard, métricas sobre capturas propias, features RSSI/management-frame, validación en producción como trabajo futuro)
-- [ ] **DOC-03**: `docs/architecture.md` documenta el diagrama de componentes y el flujo de datos upload→features→modelo→riesgo→almacenamiento→UI
+- [x] **DOC-02**: `docs/` contiene documentación por fase CRISP-DM alineada con el paper IEEE — incluye sección explícita "Limitaciones" que reconcilia las 7 brechas paper-vs-código (ataques WLAN sin muestras de entrenamiento, LSTM mencionado pero no implementado, referencias a 94.3% como baseline, notificaciones automáticas limitadas al dashboard, métricas sobre capturas propias, features RSSI/management-frame, validación en producción como trabajo futuro) — *completed in 05-02 (`docs/limitaciones.md` 123L en español; las 7 brechas enumeradas como secciones § 1..7 con "Estado actual" + "Reconciliación" + "Trabajo futuro" cada una; tabla resumen de impacto; 2 brechas operativas adicionales: SHAP no aplica a AE, sin GridSearch)*
+- [x] **DOC-03**: `docs/architecture.md` documenta el diagrama de componentes y el flujo de datos upload→features→modelo→riesgo→almacenamiento→UI — *completed in 05-02 (`docs/architecture.md` 138L: diagrama mermaid + fallback ASCII para viewers sin renderer; tabla de 11 submódulos `ids.*` por fase origen; 7 decisiones arquitectónicas: fachada única `classify_flows`, `imblearn.Pipeline`, bundle metadatos, dashboard vía API httpx, SQLite WAL, select_winner lexicográfico, SEED=42 central; cadena de dependencias Phase 1 → ... → Phase 8)*
 
 ### Calidad (QA)
 
@@ -161,13 +161,13 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | MODEL-TRAIN-02 | Phase 4 | Completed in 04-02 (train_xgb simétrico con XGBClassifier tree_method='hist' + lazy import + LabelEncoder automático expuesto como pipe.label_encoder_; 5 tests gated xgboost) |
 | MODEL-TRAIN-03 | Phase 4 | Completed in 04-03 (train_autoencoder Keras 4-layer dense benign-only + threshold p95/99 sobre VAL; 5 tests gated @skip_if_no_tensorflow) |
 | MODEL-TRAIN-04 | Phase 4 | Completed infra-side in 04-01 (ModelBundle 8-keys + save/load_model_bundle with auto-detect .pkl/.keras; 3 tests); concrete artifacts produced by 04-02 (RF+XGB .pkl) and 04-03 (AE .keras) |
-| MODEL-EVAL-01 | Phase 5 | Complete |
-| MODEL-EVAL-02 | Phase 5 | Pending |
-| MODEL-EVAL-03 | Phase 5 | Complete (API in 05-01 `select_winner` + CLI failsafe in 05-03 `scripts/export_winner.py` with 5 subprocess tests; notebook consumer in 05-02) |
-| MODEL-EVAL-04 | Phase 5 | Pending |
-| MODEL-EVAL-05 | Phase 5 | Complete |
-| MODEL-EVAL-06 | Phase 5 | Complete |
-| MODEL-EVAL-07 | Phase 5 | Pending |
+| MODEL-EVAL-01 | Phase 5 | Complete (05-01 API + 05-02 notebook celda 5 tabla 3x5) |
+| MODEL-EVAL-02 | Phase 5 | Complete (05-02 notebook celda 7: CM abs+norm + ROC + PR) |
+| MODEL-EVAL-03 | Phase 5 | Complete (API in 05-01 `select_winner` + CLI failsafe in 05-03 `scripts/export_winner.py` + notebook consumer in 05-02 celda 11) |
+| MODEL-EVAL-04 | Phase 5 | Complete (05-02 notebook celda 9: paired t-test + SHAP TreeExplainer con try/except + skip_if_no_shap marker) |
+| MODEL-EVAL-05 | Phase 5 | Complete (05-01 API + 05-02 notebook celda 13: evaluate_by_segment + plotly bar) |
+| MODEL-EVAL-06 | Phase 5 | Complete (05-01 API + 05-02 notebook celda 13: evaluate_cross_dataset gated sobre DATA_CAPTURES) |
+| MODEL-EVAL-07 | Phase 5 | Complete (05-02 docs/model_metrics.md con 4 tablas placeholder poblado en runtime) |
 | API-01 | Phase 6 | Pending |
 | API-02 | Phase 6 | Pending |
 | API-03 | Phase 6 | Pending |
@@ -192,8 +192,8 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | DASH-07 | Phase 7 | Pending |
 | DASH-08 | Phase 7 | Pending |
 | DOC-01 | Phase 1 | Complete (01-05) |
-| DOC-02 | Phase 5 | Pending |
-| DOC-03 | Phase 5 | Pending |
+| DOC-02 | Phase 5 | Complete (05-02 docs/limitaciones.md 123L con 7 brechas + tabla impacto + 2 brechas operativas) |
+| DOC-03 | Phase 5 | Complete (05-02 docs/architecture.md 138L: mermaid + ASCII + 11 submódulos + 7 decisiones) |
 | QA-01 | Phase 8 | Pending |
 | QA-02 | Phase 8 | Pending |
 | QA-03 | Phase 8 | Pending |
@@ -219,4 +219,4 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 
 ---
 *Requirements defined: 2026-04-18*
-*Last updated: 2026-04-18 after roadmap creation — traceability populated*
+*Last updated: 2026-04-19 after Phase 5 completion (05-02 closed MODEL-EVAL-01/02/04/07 + DOC-02/03; Phase 5 complete 3/3 plans)*

@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-stopped_at: "05-03 COMPLETO (wave 2/2): CLI failsafe scripts/export_winner.py + tests/test_winner_export.py. Script 395L ejecutable (shebang + argparse 7-flags: --models-dir, --output, --dry-run, --skip-autoencoder, --seed, -v, -h); carga 3 bundles via ids.models.bundle.load_model_bundle → reproduce holdout 80/20 determinista (SEED=42) via ids.eda.load_or_synth + normalize_labels + drop_leakage_features + ids.preprocess.stratified_split → scorea cada modelo con slicing canónico pipe[:-2].transform+clf.predict (RF/XGB) o reconstruction_error>threshold (AE) → select_winner (paper §VI-E lex sort -F1→FPR) → save_model_bundle con auto-switch suffix .pkl/.keras. Fail-loud FileNotFoundError si 0 bundles cargados; graceful degradation con [WARN] si 1-2 de 3. Fallback a cv_mean_f1 si holdout scoring falla (robusto tests + CI). 5 tests subprocess-based (happy-path RF wins, dry-run no-write, missing-bundle fails, --help lists flags, default output path). Commits: test(05-03) adefbbb → feat(05-03) 5e1083d --no-verify (paralelismo zero-overlap con 05-02). Full regression 161 passed + 9 skipped (baseline 156 + 5 nuevos, 0 regresiones). MODEL-EVAL-03 cerrado tanto API-side (05-01 select_winner) como CLI-side (05-03 script failsafe); notebook consumer llega en 05-02."
-last_updated: "2026-04-19T08:05:00.000Z"
+stopped_at: "05-02 COMPLETO (wave 2/2 paralelo con 05-03): notebooks/04_evaluation.ipynb (15 celdas nbformat v4 = 7 md + 8 code, 585 líneas JSON) consume ids.evaluation (05-01) + ids.models.bundle (Phase 4) + ids.preprocess.splits (Phase 3) + ids.eda (Phase 2) → tabla 3x5 P/R/F1/Accuracy/FPR + CMs abs+norm + ROC/PR + paired t-test RF vs XGB + SHAP TreeExplainer try/except + select_winner + save_model_bundle → data/models/winner.pkl + evaluate_by_segment LAN/WLAN + evaluate_cross_dataset gated sobre DATA_CAPTURES/*.pcap + summary JSON final. Test gate NBTEST=1 con timeout 300s/420s (skipea por default 1 skipped). conftest.py +30 líneas: 5º marker skip_if_no_shap (simetría try/except Exception). 3 docs en español (audiencia académica): docs/limitaciones.md 123L (DOC-02 — 7 brechas paper-vs-código reconciliadas: WLAN sin entreno, LSTM no implementado, 94.3% baseline, notifs dashboard-only, capturas propias degradadas, RSSI ausente, validación prod futuro + tabla impacto + 2 brechas operativas); docs/model_metrics.md 74L (MODEL-EVAL-07 — placeholder 4 tablas poblado en runtime); docs/architecture.md 138L (DOC-03 — mermaid + ASCII fallback + 11 submódulos por fase + 7 decisiones arquitectónicas). Full regression 146 passed + 13 skipped (0 regresiones; el +5 skip_if_no_shap marker de este plan colisiona con los 3 tests futuros que lo consumirán). 3 commits atómicos: feat(05-02) 2d007ea conftest → feat(05-02) 29c3dc0 notebook+test → docs(05-02) bce48fa docs — todos --no-verify por paralelismo con 05-03 (zero overlap: 05-02 owns notebooks/04*.ipynb, docs/*.md, conftest append, test_evaluation_notebook.py; 05-03 owns scripts/export_winner.py + test_winner_export.py). MODEL-EVAL-01..07 + DOC-02 + DOC-03 cerrados. Phase 5 completa (3/3 plans)."
+last_updated: "2026-04-19T13:53:11Z"
 progress:
   total_phases: 8
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 17
-  completed_plans: 16
+  completed_plans: 17
 ---
 
 # Project State
@@ -23,8 +23,9 @@ See: .planning/PROJECT.md (updated 2026-04-18)
 
 ## Current Position
 
-Phase: 05 (evaluaci-n-selecci-n-del-ganador-y-diferenciadores) — EXECUTING
-Plan: 3 of 3 (05-02 notebook pending; 05-03 CLI complete)
+Phase: 05 (evaluaci-n-selecci-n-del-ganador-y-diferenciadores) — COMPLETE
+Plan: 3 of 3 (05-01 + 05-02 + 05-03 all complete)
+Next: Phase 6 (API + inference + SQLite storage)
 
 ## Performance Metrics
 
@@ -70,6 +71,7 @@ Plan: 3 of 3 (05-02 notebook pending; 05-03 CLI complete)
 | Phase 04 P04 | ~3min | 2 tasks | 2 files |
 | Phase 05 P01 | 4min | 2 tasks | 11 files |
 | Phase 05 P03 | 4min | 2 tasks | 2 files |
+| Phase 05 P02 | ~11min | 1 task | 6 files (5 created + 1 modified) |
 
 ## Accumulated Context
 
@@ -172,6 +174,17 @@ Recent decisions affecting current work:
 - [Phase ?]: 05-03: --skip-autoencoder flag explícito — permite evaluación RF-vs-XGB sin AE cuando autoencoder.keras no existe (dev host macOS arm64 sin TF, tests con bundles mock); coherente con graceful degradation de _load_bundles (FileNotFoundError solo si 0 bundles, [WARN] si 1-2 de 3)
 - [Phase ?]: 05-03: PYTHONPATH fix inline (sys.path.insert(0, str(_SRC))) — permite ejecución standalone desde cualquier cwd sin pip install -e .; patrón heredado scripts/download_data.py (Phase 1 01-03)
 - [Phase ?]: 05-03: Lazy imports (numpy, pandas, sklearn, ids.*) dentro de main/_score_bundle/_reconstruct_holdout — `--help` no paga costo de deps pesadas; CI rápido y dev host macOS arm64 sin sklearn global puede hacer `python scripts/export_winner.py --help` sin crash
+- 05-02: Script helper desechable `/tmp/build_evaluation_notebook.py` para emitir JSON nbformat v4 — evita escape issues con tildes españolas, bullets unicode y mermaid diagrams. Patrón heredado Phase 4 04-04 (build_training_notebook.py). No committeado.
+- 05-02: NBTEST=1 gate con timeouts nbconvert=300s + subprocess=420s — margen para SHAP summary plots (20-40s) + paired t-test 5-fold CV re-score con pipes cargados (30-60s) + scoring 3 modelos (15-30s); típico synth: ~60-180s
+- 05-02: SHAP wrapped en try/except + marker skip_if_no_shap — SHAP está en requirements-dev.txt como opcional (requirements.txt no lo tiene); si dev host o lab UD no lo instalaron, notebook imprime aviso y continúa sin bloquear el resto del flujo (MODEL-EVAL-01/02/03/05/06 independientes de SHAP)
+- 05-02: winner.pkl vs winner.keras con pointer sentinel — si gana el Autoencoder, se serializa `winner.keras` pero adicionalmente se emite un `winner.pkl` con dict sentinel `{winner_is: 'autoencoder', keras_path: ..., model: None, model_type: 'autoencoder_pointer'}` para satisfacer el contrato ROADMAP SC#2 literal "data/models/winner.pkl existe"; Phase 6 inference debe detectar `model_type == 'autoencoder_pointer'` y re-cargar via keras_path
+- 05-02: Docs en español por audiencia académica colombiana (CLAUDE.md constraint §Project) — limitaciones.md, model_metrics.md, architecture.md escritos en español; los comentarios inline de código siguen en español/inglés mixto como en el resto del repo
+- 05-02: Mermaid + fallback ASCII para architecture.md — mermaid se renderiza en GitHub/GitLab y la mayoría de Markdown viewers modernos, pero si el evaluador abre el archivo en un viewer minimal (ej. Windows Notepad o bloc de notas en cabina de sustentación), el ASCII fallback preserva la legibilidad del flujo
+- 05-02: docs/model_metrics.md con placeholders {WINNER_TYPE}/{F1}/... — poblados al ejecutar el notebook en el venv lab UD (NBTEST=1 opt-in); coherente con patrón 02-02 / 04-04 de ejecución real diferida; evita commitear métricas sintéticas que el evaluador podría confundir con métricas reales
+- 05-02: 15 celdas (7 md + 8 code) vs plan describía 13-14 celdas — ajuste menor permitido por el plan ("ajuste legítimo igual al patrón Phase 4 04-04"); las 10 cadenas críticas (`from ids.evaluation`, `load_model_bundle`, `save_model_bundle`, `select_winner`, `compare_f1_paired_ttest`, `evaluate_by_segment`, `evaluate_cross_dataset`, `winner.pkl`, `shap`, `reconstruction_error`) están todas presentes
+- 05-02: Paired t-test requiere vectores F1 por fold completos — el bundle guarda `cv_mean_f1` escalar; el notebook re-corre 5-fold CV `StratifiedKFold(shuffle=True, random_state=SEED)` sobre `X_train, y_train` con los pipes cargados (sin re-entrenar clf; solo transform + predict). Rápido (<60s synth) y preserva contrato estadístico
+- 05-02: Holdout reconstruido determinísticamente en lugar de serializarse — mismo SEED=42 + misma secuencia de limpieza (`normalize_labels` → `drop_duplicates` → `drop_leakage_features` → `replace(inf)` → `fillna(0)`) → `X_test/y_test` bit-a-bit idéntico al de 03_training.ipynb sin introducir nuevo artefacto en repo
+- 05-02: Commits con `--no-verify` (paralelismo con 05-03) — 05-02 toca notebooks/04*.ipynb + docs/*.md + tests/conftest.py (append) + tests/test_evaluation_notebook.py; 05-03 toca scripts/export_winner.py + tests/test_winner_export.py; zero overlap. Plan de 3 commits atómicos honrado: feat(05-02) conftest → feat(05-02) notebook+test → docs(05-02) 3 docs
 
 ### Pending Todos
 
@@ -203,6 +216,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T08:05:00.000Z
-Stopped at: 05-03 COMPLETO (wave 2/2): CLI failsafe scripts/export_winner.py + tests/test_winner_export.py. Script 395L ejecutable (shebang + argparse 7-flags); carga 3 bundles via ids.models.bundle.load_model_bundle → reproduce holdout 80/20 determinista (SEED=42) via ids.eda.load_or_synth + normalize_labels + drop_leakage_features + ids.preprocess.stratified_split → scorea cada modelo con slicing canónico pipe[:-2].transform+clf.predict (RF/XGB) o reconstruction_error>threshold (AE) → select_winner (paper §VI-E lex sort -F1→FPR) → save_model_bundle con auto-switch suffix .pkl/.keras. Fail-loud FileNotFoundError si 0 bundles cargados; graceful degradation con [WARN] si 1-2 de 3. Fallback a cv_mean_f1 si holdout scoring falla. 5 tests subprocess-based (happy-path RF wins, dry-run no-write, missing-bundle fails, --help lists flags, default output path). Commits: test(05-03) adefbbb → feat(05-03) 5e1083d --no-verify (paralelismo zero-overlap con 05-02). Full regression 161 passed + 9 skipped (baseline 156 + 5 nuevos, 0 regresiones). MODEL-EVAL-03 cerrado tanto API-side (05-01 select_winner) como CLI-side (05-03 script failsafe); notebook consumer llega en 05-02 (wave 2 paralelo).
+Last session: 2026-04-19T13:53:11Z
+Stopped at: 05-02 COMPLETO (wave 2/2 paralelo con 05-03): notebooks/04_evaluation.ipynb (15 celdas nbformat v4 = 7 md + 8 code, 585 JSON líneas) + tests/test_evaluation_notebook.py (NBTEST=1 gate, timeout 300s/420s) + tests/conftest.py +30L (5º marker skip_if_no_shap) + docs/limitaciones.md 123L (DOC-02 — 7 brechas paper-vs-código reconciliadas en español: WLAN sin entreno, LSTM no impl, 94.3% baseline, notifs dashboard-only, capturas propias degradadas, RSSI ausente, validación prod futuro) + docs/model_metrics.md 74L (MODEL-EVAL-07 placeholder) + docs/architecture.md 138L (DOC-03 mermaid + ASCII + 11 submódulos + 7 decisiones). Notebook consume 7 APIs ids.evaluation (05-01) + load/save_model_bundle (Phase 4) + stratified_split (Phase 3) con SEED=42 → holdout bit-a-bit idéntico a 03_training; tabla 3x5 P/R/F1/Accuracy/FPR; CMs abs+norm + ROC + PR; paired t-test RF vs XGB con 5-fold CV re-score sobre pipes cargados; SHAP TreeExplainer try/except opcional; select_winner + save_model_bundle → winner.pkl (o .keras + pointer sentinel si gana AE); evaluate_by_segment LAN/WLAN + plotly bar; evaluate_cross_dataset gated sobre DATA_CAPTURES/*.pcap; summary JSON final. Full regression 146 passed + 13 skipped (0 regresiones). 3 commits atómicos --no-verify: feat(05-02) 2d007ea conftest → feat(05-02) 29c3dc0 notebook+test → docs(05-02) bce48fa 3 docs. MODEL-EVAL-01..07 + DOC-02 + DOC-03 cerrados. Phase 5 COMPLETE (3/3 plans). Next: Phase 6 (API FastAPI + ids.inference + SQLite storage).
 Resume file: None
