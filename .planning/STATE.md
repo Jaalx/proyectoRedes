@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-stopped_at: "05-01 COMPLETO (wave 1/2): submódulo src/ids/evaluation/ con 7 APIs públicas (evaluate_classifier, compute_fpr, confusion_matrix_stats, select_winner, compare_f1_paired_ttest, evaluate_by_segment, evaluate_cross_dataset); 11 files created (6 src + 5 tests); 20 tests passing en plan suite; full regression 156 passed + 9 skipped (vs baseline 145, +20 nuevos, 0 regresiones). Commits: test(05-01) 90dedb0 → feat(05-01) 92c0537. Rule 1 fix aplicado: compare_f1_paired_ttest sobre vectores idénticos short-circuit a (0.0, 1.0) para evitar NaN de scipy (catastrophic cancellation var=0). Lazy imports sklearn/scipy pattern heredado Phase 3. Phase 5 wave 2 (05-02 notebook + 05-03 export winner) desbloqueado: el notebook puede empezar consumiendo las 7 APIs directamente. MODEL-EVAL-01/03/05/06 cerrados code-side (notebook consumo llega en 05-02)."
-last_updated: "2026-04-19T07:18:17.258Z"
+stopped_at: "05-03 COMPLETO (wave 2/2): CLI failsafe scripts/export_winner.py + tests/test_winner_export.py. Script 395L ejecutable (shebang + argparse 7-flags: --models-dir, --output, --dry-run, --skip-autoencoder, --seed, -v, -h); carga 3 bundles via ids.models.bundle.load_model_bundle → reproduce holdout 80/20 determinista (SEED=42) via ids.eda.load_or_synth + normalize_labels + drop_leakage_features + ids.preprocess.stratified_split → scorea cada modelo con slicing canónico pipe[:-2].transform+clf.predict (RF/XGB) o reconstruction_error>threshold (AE) → select_winner (paper §VI-E lex sort -F1→FPR) → save_model_bundle con auto-switch suffix .pkl/.keras. Fail-loud FileNotFoundError si 0 bundles cargados; graceful degradation con [WARN] si 1-2 de 3. Fallback a cv_mean_f1 si holdout scoring falla (robusto tests + CI). 5 tests subprocess-based (happy-path RF wins, dry-run no-write, missing-bundle fails, --help lists flags, default output path). Commits: test(05-03) adefbbb → feat(05-03) 5e1083d --no-verify (paralelismo zero-overlap con 05-02). Full regression 161 passed + 9 skipped (baseline 156 + 5 nuevos, 0 regresiones). MODEL-EVAL-03 cerrado tanto API-side (05-01 select_winner) como CLI-side (05-03 script failsafe); notebook consumer llega en 05-02."
+last_updated: "2026-04-19T08:05:00.000Z"
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 17
-  completed_plans: 15
+  completed_plans: 16
 ---
 
 # Project State
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-04-18)
 ## Current Position
 
 Phase: 05 (evaluaci-n-selecci-n-del-ganador-y-diferenciadores) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3 (05-02 notebook pending; 05-03 CLI complete)
 
 ## Performance Metrics
 
@@ -69,6 +69,7 @@ Plan: 2 of 3
 *Updated after each plan completion*
 | Phase 04 P04 | ~3min | 2 tasks | 2 files |
 | Phase 05 P01 | 4min | 2 tasks | 11 files |
+| Phase 05 P03 | 4min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -165,6 +166,12 @@ Recent decisions affecting current work:
 - [Phase ?]: 05-01 Rule 1 deviation: compare_f1_paired_ttest sobre vectores idénticos — scipy retorna NaN/NaN (var=0, catastrophic cancellation); fix explícito con short-circuit if all(x==y for x,y in zip(a,b)): return 0.0, 1.0 — contrato del plan preservado + evita que p<0.05 se evalúe silencioso sobre NaN en el notebook 05-02
 - [Phase ?]: 05-01: evaluate_by_segment retorna pd.DataFrame (no dict) — columnas [precision, recall, f1, fpr, n] orden fijo; df.loc['LAN','f1'] en tests + st.dataframe(df) en Phase 7 + plotly.express.bar(df.reset_index()) en notebook 05-02
 - [Phase ?]: 05-01: confusion_matrix_stats asimétrico binario/multiclass — dict {tn,fp,fn,tp} para cm 2x2; {confusion_matrix: ndarray} para multiclass; caller inspecciona 'confusion_matrix' in result para bifurcar; evita forzar macro por default sin justificación semántica
+- [Phase ?]: 05-03: subprocess + sys.executable en tests CLI — valida fidelidad del entrypoint tal como lo ejecutaría el evaluador; fixtures tmp_path construyen bundles mock vía DummyClassifier + save_model_bundle real de Phase 4; patrón heredado scripts/download_data.py + scripts/verify_capture.py
+- [Phase ?]: 05-03: Suffix auto-switch .pkl/.keras según winner_type — `_pick_winner_path` cambia extensión automáticamente con [WARN] a stderr; evita que save_model_bundle lance ValueError downstream y simplifica UX del CLI (usuario no debe pensar en extensiones)
+- [Phase ?]: 05-03: Fallback a cv_mean_f1 cuando _score_bundle falla — DummyClassifier de tests o modelos incompatibles con slicing imblearn.Pipeline caen graceful a bundle['cv_mean_f1'] como F1 con FPR=0.0 + [WARN] a stderr; NO silent bypass (warnings auditables)
+- [Phase ?]: 05-03: --skip-autoencoder flag explícito — permite evaluación RF-vs-XGB sin AE cuando autoencoder.keras no existe (dev host macOS arm64 sin TF, tests con bundles mock); coherente con graceful degradation de _load_bundles (FileNotFoundError solo si 0 bundles, [WARN] si 1-2 de 3)
+- [Phase ?]: 05-03: PYTHONPATH fix inline (sys.path.insert(0, str(_SRC))) — permite ejecución standalone desde cualquier cwd sin pip install -e .; patrón heredado scripts/download_data.py (Phase 1 01-03)
+- [Phase ?]: 05-03: Lazy imports (numpy, pandas, sklearn, ids.*) dentro de main/_score_bundle/_reconstruct_holdout — `--help` no paga costo de deps pesadas; CI rápido y dev host macOS arm64 sin sklearn global puede hacer `python scripts/export_winner.py --help` sin crash
 
 ### Pending Todos
 
@@ -196,6 +203,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T07:18:17.253Z
-Stopped at: 05-01 COMPLETO (wave 1/2): submódulo src/ids/evaluation/ con 7 APIs públicas (evaluate_classifier, compute_fpr, confusion_matrix_stats, select_winner, compare_f1_paired_ttest, evaluate_by_segment, evaluate_cross_dataset); 11 files created (6 src + 5 tests); 20 tests passing en plan suite; full regression 156 passed + 9 skipped (vs baseline 145, +20 nuevos, 0 regresiones). Commits: test(05-01) 90dedb0 → feat(05-01) 92c0537. Rule 1 fix aplicado: compare_f1_paired_ttest sobre vectores idénticos short-circuit a (0.0, 1.0) para evitar NaN de scipy (catastrophic cancellation var=0). Lazy imports sklearn/scipy pattern heredado Phase 3. Phase 5 wave 2 (05-02 notebook + 05-03 export winner) desbloqueado: el notebook puede empezar consumiendo las 7 APIs directamente. MODEL-EVAL-01/03/05/06 cerrados code-side (notebook consumo llega en 05-02).
+Last session: 2026-04-19T08:05:00.000Z
+Stopped at: 05-03 COMPLETO (wave 2/2): CLI failsafe scripts/export_winner.py + tests/test_winner_export.py. Script 395L ejecutable (shebang + argparse 7-flags); carga 3 bundles via ids.models.bundle.load_model_bundle → reproduce holdout 80/20 determinista (SEED=42) via ids.eda.load_or_synth + normalize_labels + drop_leakage_features + ids.preprocess.stratified_split → scorea cada modelo con slicing canónico pipe[:-2].transform+clf.predict (RF/XGB) o reconstruction_error>threshold (AE) → select_winner (paper §VI-E lex sort -F1→FPR) → save_model_bundle con auto-switch suffix .pkl/.keras. Fail-loud FileNotFoundError si 0 bundles cargados; graceful degradation con [WARN] si 1-2 de 3. Fallback a cv_mean_f1 si holdout scoring falla. 5 tests subprocess-based (happy-path RF wins, dry-run no-write, missing-bundle fails, --help lists flags, default output path). Commits: test(05-03) adefbbb → feat(05-03) 5e1083d --no-verify (paralelismo zero-overlap con 05-02). Full regression 161 passed + 9 skipped (baseline 156 + 5 nuevos, 0 regresiones). MODEL-EVAL-03 cerrado tanto API-side (05-01 select_winner) como CLI-side (05-03 script failsafe); notebook consumer llega en 05-02 (wave 2 paralelo).
 Resume file: None

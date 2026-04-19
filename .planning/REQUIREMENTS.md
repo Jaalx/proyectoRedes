@@ -40,7 +40,7 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 - [x] **MODEL-TRAIN-04**: Los tres modelos se serializan a `data/models/{random_forest,xgboost,autoencoder}.{pkl|keras}` con metadatos (LabelEncoder, `feature_names`, `sklearn_version`) — *infra-side completed in 04-01 (`src/ids/models/bundle.py::ModelBundle` TypedDict 8-keys {model, model_type, label_encoder, feature_names, sklearn_version, threshold, saved_at, cv_mean_f1} + `save_model_bundle` con auto-detect `.pkl` joblib / `.keras` model.save + sidecar `{stem}.meta.json` + `load_model_bundle` simétrico con ValueError explícito en 4 rutas de failure; 3 tests passing gated @skip_if_no_sklearn; serialización concreta a `data/models/{random_forest,xgboost}.pkl` llega en 04-02 y `data/models/autoencoder.keras` en 04-03)*
 - [x] **MODEL-EVAL-01**: `notebooks/04_evaluation.ipynb` produce una tabla comparativa con Precision, Recall, F1-score y **FPR (False Positive Rate)** por modelo sobre el 20% de holdout
 - [ ] **MODEL-EVAL-02**: Notebook incluye matrices de confusión, curvas ROC y PR por modelo y por clase
-- [x] **MODEL-EVAL-03**: Notebook selecciona el modelo ganador por criterio "mejor F1 con menor FPR" (alineado con paper Sección VI-E) y exporta `data/models/winner.pkl` (pipeline completo)
+- [x] **MODEL-EVAL-03**: Notebook selecciona el modelo ganador por criterio "mejor F1 con menor FPR" (alineado con paper Sección VI-E) y exporta `data/models/winner.pkl` (pipeline completo) — *API-side completed in 05-01 (`ids.evaluation.select_winner` lex sort -F1→FPR); CLI failsafe completed in 05-03 (`scripts/export_winner.py` standalone ejecutable: carga 3 bundles → reproduce holdout SEED=42 → select_winner → save_model_bundle; 5 tests subprocess-based; `--dry-run`, `--skip-autoencoder`, `--seed`, auto-switch .pkl/.keras suffix); consumo en notebook `04_evaluation.ipynb` llega en 05-02*
 - [ ] **MODEL-EVAL-04**: Notebook incluye análisis SHAP (`TreeExplainer` para RF/XGBoost) — summary plot y al menos un waterfall/force plot por clase de ataque
 - [x] **MODEL-EVAL-05**: Notebook produce métricas segmentadas por `segment ∈ {LAN, WLAN}` — la gráfica que demuestra la contribución académica del paper
 - [x] **MODEL-EVAL-06**: Notebook incluye evaluación cross-dataset (CICIDS2017 vs. capturas propias) documentando honestamente la degradación de métricas
@@ -163,7 +163,7 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | MODEL-TRAIN-04 | Phase 4 | Completed infra-side in 04-01 (ModelBundle 8-keys + save/load_model_bundle with auto-detect .pkl/.keras; 3 tests); concrete artifacts produced by 04-02 (RF+XGB .pkl) and 04-03 (AE .keras) |
 | MODEL-EVAL-01 | Phase 5 | Complete |
 | MODEL-EVAL-02 | Phase 5 | Pending |
-| MODEL-EVAL-03 | Phase 5 | Complete |
+| MODEL-EVAL-03 | Phase 5 | Complete (API in 05-01 `select_winner` + CLI failsafe in 05-03 `scripts/export_winner.py` with 5 subprocess tests; notebook consumer in 05-02) |
 | MODEL-EVAL-04 | Phase 5 | Pending |
 | MODEL-EVAL-05 | Phase 5 | Complete |
 | MODEL-EVAL-06 | Phase 5 | Complete |
