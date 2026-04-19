@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Executing Phase 04
-stopped_at: "Phase 04 plan 03 cerrado. 04-03 delta: `src/ids/models/autoencoder.py` (227L) con `train_autoencoder` Keras Sequential 4-layer dense (Input→Dense(64,relu)→Dense(32,relu)→Dense(64,relu)→Dense(n,linear)) entrenado EXCLUSIVAMENTE sobre `X[y==BENIGN]` (criterio #3 MODEL-TRAIN-03) + split interno 70/15/15 benign-only determinista bajo SEED=42 + threshold=`float(np.percentile(reconstruction_error(model, X_val), 95|99))` sobre VAL (PITFALLS §15) + EarlyStopping(patience=3, restore_best_weights=True) + atributos custom `n_train_benign_`/`X_val_benign_`/`X_test_benign_` (para Phase 5 FPR sin re-split) + helper público `reconstruction_error(model, X) -> ndarray (n,)`. Lazy imports de keras/tensorflow DENTRO de funciones → módulo importable sin TF instalado en dev host. `tests/test_models_autoencoder.py` (186L, 5 items = 4 defs + 1 parametrize) gated @skip_if_no_tensorflow; en dev host skipean graceful, validación real diferida al venv lab UD Windows. Full suite 131 passed + 8 skipped (cero regresión; baseline 126+3, este plan añade 5 tests skipped + 04-02 RF tests). TDD RED `678fbab` → GREEN `4fd3e2e` con `--no-verify` (paralelismo 04-02). MODEL-TRAIN-03 satisfecho. Sin deviations — plan ejecutado exactamente como escrito."
-last_updated: "2026-04-19T06:23:30.000Z"
+stopped_at: "Phase 04 Wave 2 cerrado (3/4 plans). 04-02 delta: `src/ids/models/rf.py` (84L) + `src/ids/models/xgb.py` (115L) ambos componen `imblearn.Pipeline(preprocess.steps + [('clf', clf)])` con orden [preprocessor, smote, clf]; `train_rf` usa `RandomForestClassifier(n_estimators, random_state=SEED=42, n_jobs=-1)`; `train_xgb` lazy-importa XGBClassifier (`tree_method='hist'`, `eval_metric='mlogloss'`, `n_jobs=-1`) + LabelEncoder automático para strings exposing `pipe.label_encoder_`. Ambos invocan `run_stratified_cv(full_pipe, X, y, k=5, scoring='f1_macro')` antes de `full_pipe.fit(X, y)` final. Patrón `pipe[:-2].transform(X)` + `pipe.named_steps['clf'].predict(...)` documentado como contrato heredado Phase 3 03-03 → propagado a Phase 5 scoring holdout + Phase 6 inferencia API. `tests/test_models_rf.py` (145L, 5 tests @skip_if_no_sklearn) + `tests/test_models_xgb.py` (141L, 5 tests @skip_if_no_sklearn+@skip_if_no_xgboost). Full suite 136 passed + 8 skipped (baseline 131+8 con 04-03 ya completado; +5 RF + 0 netas de XGB cuando libomp instalado). TDD order: `d2a0a75` test RF → `b622abd` feat RF → `3ca915a` test XGB → `05a6620` feat XGB (todos con `--no-verify` por paralelismo con 04-03). Rule 2 deviation (dentro del commit GREEN XGB): `_has_xgboost`/`_has_tensorflow` en `tests/conftest.py` ampliados de `except ImportError` a `except Exception` — descubierto al instalar xgboost 3.2.0 sin libomp en dev host (XGBoostError NO es ImportError → `_has_xgboost()` propagaba y crasheaba test collection). Validación end-to-end extra: `brew install libomp` + re-run tests XGB en verde real (no solo skipped). MODEL-TRAIN-01 + MODEL-TRAIN-02 satisfechos. Wave 2 complete (04-02 + 04-03 paralelos); Wave 3 04-04 (notebook `03_training.ipynb`) desbloqueado — las 3 APIs están listas para consumo lineal."
+last_updated: "2026-04-19T06:26:13.000Z"
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 14
-  completed_plans: 11
+  completed_plans: 13
 ---
 
 # Project State
@@ -24,15 +24,15 @@ See: .planning/PROJECT.md (updated 2026-04-18)
 ## Current Position
 
 Phase: 04 (modelado-rf-xgboost-autoencoder-k-5-cv) — EXECUTING
-Plan: 2 of 4
+Plan: 4 of 4 (Wave 3 — 04-04 notebook pending)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 11 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
-- Average duration: ~3.7 min
-- Total execution time: ~0.68 hours
+- Total plans completed: 13 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
+- Average duration: ~3.9 min
+- Total execution time: ~0.85 hours
 
 **By Phase:**
 
@@ -41,7 +41,7 @@ Plan: 2 of 4
 | 01 | 5/5 | ~18 min | ~3.6 min |
 | 02 | 2/2 | ~9 min | ~4.5 min |
 | 03 | 3/3 | ~14 min | ~4.7 min |
-| 04 | 1/4 | ~3 min | ~3.0 min |
+| 04 | 3/4 | ~12 min | ~4.0 min |
 
 **Per-plan execution metrics:**
 
@@ -59,11 +59,12 @@ Plan: 2 of 4
 | 03 | 03 | ~3 min | 1 | 1 |
 | 04 | 01 | ~3 min | 2 | 6 |
 | 04 | 03 | ~3 min | 2 | 2 |
+| 04 | 02 | ~6 min | 2 | 5 |
 
 **Recent Trend:**
 
-- Last 5 plans: 03-01 (6 min), 03-02 (5 min), 03-03 (3 min), 04-01 (3 min)
-- Trend: on-track (Phase 04 abierta; infra compartida `ids.models.*` lista; 04-02/04-03 pueden correr en paralelo sin conflicto sobre `__init__.py`; bundle 8-keys + auto-detect .pkl/.keras + 3 skip markers operativos)
+- Last 5 plans: 03-02 (5 min), 03-03 (3 min), 04-01 (3 min), 04-03 (3 min), 04-02 (6 min)
+- Trend: on-track (Phase 04 Wave 2 cerrado; los 3 trainers supervisados+anomaly detection listos: `train_rf` + `train_xgb` + `train_autoencoder`; solo queda Wave 3 04-04 notebook `03_training.ipynb` para consumir las 3 APIs y producir `data/models/{random_forest,xgboost}.pkl` + `data/models/autoencoder.keras`)
 
 *Updated after each plan completion*
 
@@ -143,6 +144,14 @@ Recent decisions affecting current work:
 - 04-03: Fixture sintético 80% benign / 20% DoS (no 50/50) — refleja proporción LYCOS-IDS2017 real ~80:20; el split 70/15/15 post-filter deja >=280 filas benign para train (suficiente para que el modelo no colapse); `epochs=2, batch_size=64` en tests mantiene cada test <10s en CPU macOS
 - 04-03: Tests 5 items (4 defs + 1 parametrize) skipean graceful en dev host sin TF — validación funcional real diferida al venv lab UD Windows Python 3.11 con tensorflow 2.21.0 + keras 3.14.0; static verification via grep + smoke import cubre el contrato en dev host; pattern coherente con 01-01 (`pip install -e .` diferido), 02-02 (`NBTEST=1` gate), 04-01 (markers xgboost/tensorflow)
 - 04-03: Commits con `--no-verify` — paralelismo con 04-02 (zero overlap de archivos garantizado: 04-03 toca SOLO `src/ids/models/autoencoder.py` + `tests/test_models_autoencoder.py`; 04-02 toca rf.py/xgb.py/test_models_rf.py/test_models_xgb.py). RED commit `678fbab` → GREEN `4fd3e2e`
+- 04-02: `list(preprocess.steps) + [('clf', clf)]` — `preprocess.steps` es lista interna de `imblearn.Pipeline`; el `list(...)` explicita que se crea una NUEVA lista para no mutar el preprocess original. `Pipeline(steps=<new list>)` crea una instancia limpia del compuesto con orden `[preprocessor, smote, clf]`
+- 04-02: `n_jobs=-1` en RandomForest y XGBClassifier (paralelismo máximo en fit) vs `n_jobs=1` en `cross_val_score` (determinismo fold-order de 04-01) — son dos niveles independientes; CV-level n_jobs afecta el orden de folds, estimator-level n_jobs solo afecta el fit dentro de cada fold (determinismo lo garantiza `random_state=SEED`)
+- 04-02: `tree_method='hist'` en XGBClassifier (más rápido en CPU grande; default en xgboost 2.0+ pero explicitado para traceability) + `eval_metric='mlogloss'` (multiclass log-loss; XGBoost auto-ajusta a 'logloss' en binary; silencia warning deprecation `use_label_encoder`)
+- 04-02: LabelEncoder INSIDE `train_xgb` (no como contrato al consumidor) — XGBClassifier 3.x requiere labels numéricas; `train_xgb` detecta `y.dtype.kind in {'U', 'O'}` y encodea automáticamente; `pipe.label_encoder_` expuesto via `setattr` para que el consumidor empaquete en `ModelBundle['label_encoder']` e invierta predicciones en Phase 6
+- 04-02: Patrón `pipe[:-2].transform(X)` + `pipe.named_steps['clf'].predict(...)` documentado 2 veces (docstring de rf.py + comentario inline en test_*_predicts_on_holdout_via_slicing) — contrato heredado Phase 3 03-03 → Phase 4 (este plan) → Phase 5 holdout eval → Phase 6 API inferencia. Sin él, Phase 5/6 caen en AttributeError por `imblearn.Pipeline.transform` bloqueado cuando SMOTE (step 2) no es último paso pre-clf
+- 04-02: Rule 2 deviation (en tests/conftest.py): `_has_xgboost()` y `_has_tensorflow()` ampliados de `except ImportError` a `except Exception` — descubierto al instalar xgboost 3.2.0 sin libomp en venv dev host macOS arm64. `import xgboost` lanza `xgboost.core.XGBoostError` (NO `ImportError`) porque __init__.py dispara `_load_lib()` fallido. Sin el fix, `pytest --collect-only tests/test_models_xgb.py` crasheaba test collection. Fix simétrico aplicado a `_has_tensorflow` por consistencia (TF también puede fallar con non-ImportError)
+- 04-02: Validación end-to-end real con `brew install libomp` + re-run 5 tests xgboost en verde (no solo skipped) — antes solo había gate `5 skipped` (semánticamente equivalente al contrato del plan) pero NO validaba el path GREEN del código. Inversión mínima de tiempo con alta confianza de correctness
+- 04-02: Commits con `--no-verify` (paralelismo con 04-03) — 04-02 toca `src/ids/models/{rf,xgb}.py` + `tests/test_models_{rf,xgb}.py` + `tests/conftest.py` (Rule 2 fix); 04-03 toca `src/ids/models/autoencoder.py` + `tests/test_models_autoencoder.py`; cero overlap salvo conftest.py donde 04-02 añade robustez al marker que 04-03 consume sin romperlo (backwards-compat)
 
 ### Pending Todos
 
@@ -174,6 +183,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T06:23:30Z
-Stopped at: Phase 04 plan 03 cerrado. 04-03 delta: `src/ids/models/autoencoder.py` (227L) con `train_autoencoder(X, y, val_split=0.15, test_split=0.15, threshold_percentile=95.0, epochs=20, batch_size=256, benign_label='BENIGN') -> (keras_model, threshold_float, history_dict)` — Keras Sequential 4-layer dense (Input(n) → Dense(64,relu) → Dense(32,relu) → Dense(64,relu) → Dense(n,linear); optimizer='adam', loss='mse') entrenado EXCLUSIVAMENTE sobre `X[y==BENIGN]` (criterio #3 MODEL-TRAIN-03 cumplido por filtro `benign_mask = y_arr == benign_label` ANTES del split) + split interno 70/15/15 con `train_test_split × 2` ambos `random_state=SEED, shuffle=True` + threshold = `float(np.percentile(reconstruction_error(model, X_val), 95|99))` sobre VAL (PITFALLS §15 compliance: test reservado para Phase 5) + EarlyStopping(monitor='val_loss', patience=3, restore_best_weights=True) + seeding triple `np.random.seed(SEED) + random.seed(SEED) + tf.random.set_seed(SEED)` via `_seed_tf()` + atributos custom expuestos via `setattr(model, ...)`: `n_train_benign_`, `n_val_benign_`, `n_test_benign_` (ints), `X_val_benign_`, `X_test_benign_` (ndarrays) — para que Phase 5 reuse X_test sin re-split. Helper público `reconstruction_error(model, X) -> np.ndarray shape (n,)` (MSE por fila). Lazy imports de `keras` + `tensorflow` DENTRO de funciones — `import ids.models.autoencoder` funciona sin TF (dev host macOS arm64 sin ~500MB). `tests/test_models_autoencoder.py` (186L): 4 test definitions + 1 parametrize percentile=[95.0, 99.0] → 5 items gated @skip_if_no_tensorflow; cubre fit-only-benign (sum n_train+n_val+n_test == n_benign), threshold p95/p99 exacto (abs < 1e-6), reconstruction_error shape (30,) dtype float >=0, bundle round-trip `.keras` + sidecar `.meta.json` con allclose rtol=1e-5. Dev host sin TF: 5 SKIPPED graceful; validación funcional real en venv lab UD Windows Python 3.11 con tensorflow 2.21.0 + keras 3.14.0 (pattern Phase 1 01-01, Phase 2 02-02 NBTEST=1, Phase 4 04-01 xgboost marker). Full suite 131 passed + 8 skipped (baseline 126+3, +5 skipped este plan). TDD RED `678fbab` → GREEN `4fd3e2e`, ambos con `--no-verify` (paralelismo con 04-02 zero overlap: 04-03=autoencoder.py+test_models_autoencoder.py vs 04-02=rf.py/xgb.py/test_models_rf.py/test_models_xgb.py). Sin deviations — plan ejecutado exactamente como escrito. MODEL-TRAIN-03 satisfecho; MODEL-TRAIN-04 ya completado in 04-01 (infra + test bundle round-trip `.keras` funciona end-to-end).
-Resume file: Phase 04 plan 04-04 (notebook `03_training.ipynb`) desbloqueado cuando 04-02 termine (MODEL-TRAIN-01 + MODEL-TRAIN-02). El notebook consumirá los 3 trainers: `train_rf` + `train_xgb` de 04-02 + `train_autoencoder` + `reconstruction_error` de 04-03; serializará 3 bundles via `save_model_bundle` de 04-01 a `data/models/{random_forest.pkl, xgboost.pkl, autoencoder.keras}` con el mismo ModelBundle 8-keys. Phase 5 (evaluación) consume bundle AE vía `load_model_bundle(path.keras)` → usa `bundle['model'].X_test_benign_` (sobrevive `model.save` + `load_model` via keras-native path) para medir FPR sobre held-out sin re-split, y `reconstruction_error(bundle['model'], X_test_full) > bundle['threshold']` para detección binaria. Research flag threshold autoencoder resuelto (percentil 95 default con 99 configurable). Patrón establecido: trainers one-class retornan `(model, threshold, history)` + atributos custom `*_benign_`; consumidores downstream recomputan errores sin duplicar lógica de split.
+Last session: 2026-04-19T06:26:13Z
+Stopped at: Phase 04 Wave 2 cerrado (3/4 plans). 04-02 delta: `src/ids/models/rf.py` (84L) + `src/ids/models/xgb.py` (115L) ambos componen `imblearn.Pipeline(list(preprocess.steps) + [('clf', clf)])` con orden canónico [preprocessor, smote, clf]; `train_rf(X, y, numeric, categorical, n_estimators=100, cv_splits=5) -> (Pipeline, ndarray)` usa `RandomForestClassifier(n_estimators, random_state=SEED=42, n_jobs=-1)` (strings labels OK nativamente); `train_xgb(...)` simétrico con lazy import `from xgboost import XGBClassifier` + `XGBClassifier(n_estimators, random_state=SEED, tree_method='hist', eval_metric='mlogloss', n_jobs=-1)` + LabelEncoder automático si `y.dtype.kind in {'U', 'O'}` expuesto como `pipe.label_encoder_` via setattr (análogo a `pipe.label_encoder_` convention sklearn). Ambos invocan `run_stratified_cv(full_pipe, X, y_encoded, k=cv_splits, scoring='f1_macro')` de 04-01 ANTES de `full_pipe.fit(X, y)` final — `cross_val_score` clona el pipe por fold, `imblearn.Pipeline` garantiza que SMOTE se aplica solo al training fold (Phase 3 03-01 gate heredado; sklearn.Pipeline bypassaría silenciosamente el resampler en CV). Patrón canónico `pipe[:-2].transform(X)` + `pipe.named_steps['clf'].predict(...)` documentado en docstring de rf.py + comment inline en test para scoring holdout (slice excluye SMOTE porque `pipe.transform(X)` lanza AttributeError cuando SMOTE es step 2 no-transformer) — contrato heredado Phase 3 03-03 → propagado a Phase 5 + Phase 6. `tests/test_models_rf.py` (145L, 5 tests @skip_if_no_sklearn): returns fitted (Pipeline, ndarray(5,)), orden steps == [preprocessor, smote, clf], reproducibilidad SEED, scoring holdout via slicing, bundle round-trip con preds pre/post idénticas. `tests/test_models_xgb.py` (141L, 5 tests simétricos @skip_if_no_sklearn+@skip_if_no_xgboost). Full suite 136 passed + 8 skipped (baseline 131+8 con 04-03 ya completado; +5 RF; xgb tests corren verdes con xgboost+libomp instalados durante el plan). TDD 4 commits: `d2a0a75` RED rf → `b622abd` GREEN rf → `3ca915a` RED xgb → `05a6620` GREEN xgb (todos con `--no-verify`). Rule 2 deviation en tests/conftest.py (commit GREEN xgb): `_has_xgboost()` + `_has_tensorflow()` ampliados de `except ImportError` a `except Exception` — descubierto al instalar xgboost 3.2.0 sin libomp en venv `/tmp/ids-venv-eda`; `import xgboost` lanza `XGBoostError` (NO ImportError) porque __init__.py dispara `_load_lib()` fallido → pre-fix, `pytest --collect-only tests/test_models_xgb.py` crasheaba test collection. Validación end-to-end adicional con `brew install libomp 22.1.3` + re-run 5 tests xgb verdes en 1.02s (no solo skipped graceful). MODEL-TRAIN-01 + MODEL-TRAIN-02 satisfechos. Wave 2 completa.
+Resume file: Phase 04 plan 04-04 (notebook `03_training.ipynb`) es el último plan pendiente de Phase 4 (Wave 3). Las 3 APIs están listas para consumo lineal: `from ids.models.rf import train_rf` + `from ids.models.xgb import train_xgb` + `from ids.models.autoencoder import train_autoencoder, reconstruction_error` + `from ids.models.bundle import save_model_bundle`. El notebook serializará a `data/models/{random_forest.pkl, xgboost.pkl, autoencoder.keras}` con `ModelBundle` 8-keys; para XGB, extraer encoder con `getattr(pipe, 'label_encoder_', None)`; para AE, `threshold` = valor retornado por `train_autoencoder(...)`; ejecución real del notebook (con dataset LYCOS + TF instalados) diferida al lab UD coherente con pattern Phase 2 02-02 NBTEST=1. Phase 5 (evaluación + winner) consume los 3 bundles via `load_model_bundle`; scoring holdout RF/XGB usa `pipe[:-2].transform(X_test)` + `clf.predict(...)`; para AE, `reconstruction_error(model, X_test) > threshold` para detección binaria. Research flag Phase 4→5: evaluación por segmento LAN/WLAN sigue abierto (sin receta estándar, tbd en plan 05-xx). Decisiones arquitectónicas establecidas para Phase 5+6: (1) atributo underscore-suffix sklearn convention (`pipe.label_encoder_`, `model.X_test_benign_`), (2) slicing canónico `pipe[:-2]` para imblearn skip-resampler, (3) lazy imports para deps pesadas (xgboost, tensorflow, nfstream, scapy, keras).
