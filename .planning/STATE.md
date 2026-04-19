@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Executing Phase 03
-stopped_at: "Wave 1 de Phase 03 completa (03-01 + 03-02 ejecutados en paralelo). 03-02: src/ids/features/ submódulo (schema CICIDS2017 79 cols + NFSTREAM_TO_CICIDS 44 renames + align_to_cicids_schema con guard div-by-zero + add_segment LAN/WLAN + extract_flows_from_pcap con lazy import NFStream); tests/conftest.py skip_if_no_nfstream marker + tests/fixtures/pcap_generator.py scapy synthetic pcap. 13 passed + 2 skipped (@skip_if_no_nfstream) en dev host sin nfstream; regresión Phase 1+2 intacta (100 total passed + 3 skipped); 3 requirements satisfechos (DATA-04 + DATA-05 + MODEL-PREP-03); 2 commits atómicos --no-verify (test `30f8b9c` + feat `c1feabf`). Rule 1 deviation: RESEARCH literal off-by-one reconciliado añadiendo 'Fwd Header Length.1' (bug CICFlowMeter ya dropped por Phase 2 LEAKAGE_FEATURES) para satisfacer contrato len==79. Plan 03-03 (e2e integration, Wave 2) desbloqueado."
-last_updated: "2026-04-19T05:32:30Z"
+status: Phase 03 Complete (code-side 3/3; notebook + .pkl diferidos al lab UD)
+stopped_at: "Phase 03 cerrada code-side con 03-03 e2e integration. tests/test_pipeline_e2e.py (155L, 2 tests) compone ids.preprocess (03-01) + ids.features.add_segment (03-02) en el flujo completo: add_segment → stratified_split → build_preprocess_pipeline → fit_resample (SMOTE) → save_pipeline → load_pipeline → pipe[:-1].transform(X_test). Asserts: SMOTE balancea train 320/320, test set intacto (100 rows), bundle joblib round-trip con 4 keys + feature_names order preservado. 121 passed + 3 skipped (cero regresión Phase 1+2 ni 03-01/03-02). 1 commit GREEN `9b4c1bd`. Rule 1 deviation crítica: `pipe.transform(X_test)` lanza AttributeError en imblearn.Pipeline con SMOTE final-step → patrón canónico es `pipe[:-1].transform(X_test)` (slice excluye resampler); documentado inline y heredable a Phase 4 training (RF/XGB/AE scoring) + Phase 6 inference API (/classify endpoint). Notebook 02_preparation.ipynb + data/models/preprocess.pkl diferidos al venv Windows lab UD (coherente con gate NBTEST=1 de Phase 2 02-02). Phase 03 completa; Phase 04 (Modelado) desbloqueada."
+last_updated: "2026-04-19T05:41:56Z"
 progress:
   total_phases: 8
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 10
-  completed_plans: 9
+  completed_plans: 10
 ---
 
 # Project State
@@ -19,20 +19,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-18)
 
 **Core value:** El administrador de red sube un archivo .pcap del laboratorio y en pocos segundos ve una lista de alertas clasificadas por tipo de ataque y nivel de riesgo, con métricas del modelo documentadas y reproducibles.
-**Current focus:** Phase 03 — preparaci-n-de-datos-y-extracci-n-de-features
+**Current focus:** Phase 04 — modelado RF + XGBoost + Autoencoder (k=5 CV)
 
 ## Current Position
 
-Phase: 03 (preparaci-n-de-datos-y-extracci-n-de-features) — EXECUTING
-Plan: 3 of 3 (Wave 1 completa: 03-01 + 03-02 done; 03-03 e2e integration desbloqueado en Wave 2)
+Phase: 03 (preparaci-n-de-datos-y-extracci-n-de-features) — COMPLETE (3/3 plans, code-side; notebook + .pkl diferidos al lab UD)
+Next Phase: 04 (Modelado — RF + XGBoost + Autoencoder con k=5 CV) — planning pendiente (correr `/gsd:research-phase` sobre threshold autoencoder antes de planificar detalle)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 9 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
-- Average duration: ~3.9 min
-- Total execution time: ~0.60 hours
+- Total plans completed: 10 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
+- Average duration: ~3.8 min
+- Total execution time: ~0.65 hours
 
 **By Phase:**
 
@@ -40,7 +40,7 @@ Plan: 3 of 3 (Wave 1 completa: 03-01 + 03-02 done; 03-03 e2e integration desbloq
 |-------|-------|-------|----------|
 | 01 | 5/5 | ~18 min | ~3.6 min |
 | 02 | 2/2 | ~9 min | ~4.5 min |
-| 03 | 2/3 | ~11 min | ~5.5 min |
+| 03 | 3/3 | ~14 min | ~4.7 min |
 
 **Per-plan execution metrics:**
 
@@ -55,11 +55,12 @@ Plan: 3 of 3 (Wave 1 completa: 03-01 + 03-02 done; 03-03 e2e integration desbloq
 | 02 | 02 | ~4 min | 2 | 2 |
 | 03 | 01 | ~6 min | 3 | 7 |
 | 03 | 02 | ~5 min | 2 | 10 |
+| 03 | 03 | ~3 min | 1 | 1 |
 
 **Recent Trend:**
 
-- Last 5 plans: 01-05 (3 min), 02-01 (5 min), 02-02 (4 min), 03-01 (6 min), 03-02 (5 min)
-- Trend: on-track (Phase 03 Wave 1 completa en paralelo; 03-01 gate imblearn.Pipeline + 03-02 schema CICIDS2017 ambos satisfechos; regresión Phase 1+2 sin errores)
+- Last 5 plans: 02-02 (4 min), 03-01 (6 min), 03-02 (5 min), 03-03 (3 min)
+- Trend: on-track (Phase 03 cerrada code-side; gate imblearn.Pipeline + schema CICIDS2017 + composabilidad e2e satisfechos; Rule 1 deviation 03-03 documenta patrón `pipe[:-1].transform(X_test)` heredable a Phase 4/6)
 
 *Updated after each plan completion*
 
@@ -116,6 +117,12 @@ Recent decisions affecting current work:
 - 03-02: Fill-zero para 25 features sin equivalente NFStream (Fwd/Bwd Header Length, Fwd Header Length.1, bulk rates, subflows, Init_Win, act_data_pkt_fwd, min_seg_size_forward, Active/Idle) — preserva orden canónico CICIDS2017 y evita feature-name mismatch en pipeline sklearn entrenado sobre CICFlowMeter original; limitación documentable en DOC-02 (Phase 5)
 - 03-02: Guard `_safe_divide(num, denom)` con `np.where(denom != 0, num / denom.replace(0, 1), 0.0)` para todas las derivaciones (Flow Bytes/s, Packets/s, Down/Up Ratio, Avg Segment Size) — previene Inf/NaN que romperían MinMaxScaler downstream (PITFALLS §6)
 - 03-02: Fixture scapy `generate_synthetic_pcap` en `tests/fixtures/` reutilizable cross-plan — pure-Python, 20 paquetes TCP/IP bidireccionales 10.0.0.1↔10.0.0.2; no requiere libpcap
+- 03-03: `pipe[:-1].transform(X_test)` (slicing) es el patrón canónico para transformar datos a través de un `imblearn.Pipeline` cuyo último paso es SMOTE — `pipe.transform(X_test)` lanza `AttributeError` porque `@_available_if` de sklearn bloquea `transform` cuando el último step es resampler. Heredable a Phase 4 (scoring RF/XGB/AE sobre test set) y Phase 6 (endpoint `/classify`). Documentado inline en `tests/test_pipeline_e2e.py` con 4 líneas de comentario
+- 03-03: Fixture sintético N=500 (no N=100 ni N=1000) — mínimo que satisface SMOTE `k_neighbors=5` con clase minoritaria (100 >> 5), ejecución <1s, suficiente para verificar balance post fit_resample sin overhead de tests largos
+- 03-03: 2 tests (no 1 solo) — `test_pipeline_e2e` valida flujo completo con 7 asserts encadenados; `test_e2e_add_segment_survives_split_and_pipeline` aisla la propiedad de preservación de `segment` tras split y distribución Label 320/80 preservada por `stratify=y` — facilita debug de regresión específica
+- 03-03: Fixture monocategórico `segment='LAN'` → OneHotEncoder fitteado con 1 sola categoría emite 1 columna OHE (no 2); `shape[1] == 4` (3 num + 1 OHE) correcto; `segment_WLAN` se materializaría solo si fit viera ambas categorías (patrón Phase 5 cross-dataset). Assert documentado con comentario inline
+- 03-03: Notebook `02_preparation.ipynb` + artefacto `data/models/preprocess.pkl` explícitamente diferidos al venv Windows lab UD — coherente con patrón Phase 2 02-02 (gate NBTEST=1) y Phase 1 01-01 (gate `pip install -e .` end-to-end). El contrato está probado aquí composicionalmente; el notebook será thin wrapper lineal sobre las 4+1 APIs
+- 03-03: Commit sin `--no-verify` (contraste con 03-01/03-02 que sí lo usaron) — single plan en Wave 2, no hay paralelismo con overlap de archivos
 
 ### Pending Todos
 
@@ -147,6 +154,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T05:32:30Z
-Stopped at: Wave 1 de Phase 03 completa (03-01 `ids.preprocess` + 03-02 `ids.features` ejecutados en paralelo sin overlap de archivos). 03-02 delta: src/ids/features/ (schema.py 248L + segment.py 27L + flow_extractor.py 48L + __init__.py 25L); tests/conftest.py skip_if_no_nfstream; tests/fixtures/pcap_generator.py scapy; 15 tests (13 passed + 2 skipped). DATA-04 + DATA-05 + MODEL-PREP-03 satisfechos. Commits atómicos --no-verify test `30f8b9c` + feat `c1feabf`.
-Resume file: Plan 03-03 (e2e integration `test_pipeline_e2e.py` — compone 03-01 + 03-02 sobre fixture sintético in-memory) desbloqueado en Wave 2. Ejecutar `/gsd:execute-phase` con plan 03-03 para consumir `from ids.preprocess import build_preprocess_pipeline, stratified_split, save_pipeline, load_pipeline` + `from ids.features import extract_flows_from_pcap, add_segment, align_to_cicids_schema, CICIDS2017_COLUMNS` y cerrar Phase 03 (MODEL-PREP-03 anti-regression e2e).
+Last session: 2026-04-19T05:41:56Z
+Stopped at: Phase 03 cerrada code-side (3/3 plans). 03-03 delta: `tests/test_pipeline_e2e.py` (155L, 2 tests) compone `ids.preprocess` (03-01) + `ids.features.add_segment` (03-02) en flujo CRISP-DM Fase 3 completo — add_segment → stratified_split → build_preprocess_pipeline → fit_resample (SMOTE balancea train 320/320) → save_pipeline → load_pipeline → `pipe[:-1].transform(X_test)` (patrón canónico imblearn para excluir resampler). 121 passed + 3 skipped, cero regresión. Rule 1 deviation: `pipe.transform()` lanza AttributeError cuando SMOTE es último step → slicing `pipe[:-1]` es la forma canónica heredable a Phase 4 y 6. Rule 1 #2: shape `== 4` (3 num + 1 OHE monocategórico LAN), no `== 5`. Commit GREEN `9b4c1bd` (sin --no-verify, single plan Wave 2). MODEL-PREP-03 satisfecho via e2e + schema parity test (03-02).
+Resume file: Phase 04 (Modelado — RF + XGBoost + Autoencoder k=5 CV) desbloqueada. Correr `/gsd:research-phase` sobre threshold autoencoder (split benign train/val/test tripartito, criterio percentil 95 vs 99) antes de planificar detalle — research flag pendiente desde Phase 3 cierre. Patrón establecido: `build_preprocess_pipeline` reusable en training notebooks; scoring sobre holdout usa `pipe[:-1].transform(X_test)` (documentado en `tests/test_pipeline_e2e.py` comentario inline). Notebook `02_preparation.ipynb` + `data/models/preprocess.pkl` físico diferidos al lab UD Windows Python 3.11 (mismo patrón Phase 2 02-02 gate NBTEST=1) — thin wrapper sobre APIs ya testeadas.
