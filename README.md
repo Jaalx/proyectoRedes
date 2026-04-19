@@ -311,6 +311,61 @@ Si `pip check` reporta conflictos, el sospechoso más común es `protobuf` (tran
 
 ---
 
+## Estado del proyecto (2026-04-19)
+
+Todas las 8 fases del roadmap están completas a nivel de código:
+
+| Fase | Estado | Descripción |
+|------|--------|-------------|
+| 1 | Completa | Scaffolding, risk scorer, captura WLAN (procedure) |
+| 2 | Completa | EDA notebook (CICIDS2017/LYCOS) |
+| 3 | Completa | Preparación de datos + NFStream extractor |
+| 4 | Completa | Entrenamiento RF + XGBoost + Autoencoder (k=5 CV) |
+| 5 | Completa | Evaluación, winner selection, SHAP, docs DOC-02 |
+| 6 | Completa | API REST (FastAPI) + SQLite WAL |
+| 7 | Completa | Dashboard Streamlit multipágina |
+| 8 | Completa | QA pillars, dry-run, docs de sustentación |
+
+### Acciones pendientes del operador (lab UD)
+
+Las siguientes acciones son **gates físicos** del laboratorio que no pueden
+automatizarse desde el flujo de código y deben ejecutarse manualmente antes
+de la sustentación:
+
+1. **Dry-run de instalación en PC Windows limpio del lab** — ejecutar los 3
+   comandos del README (`python run.py setup` + activar venv + `python run.py demo`)
+   sobre un equipo del laboratorio recién aprovisionado para confirmar que no
+   hay popups de firewall ni errores de permisos.
+2. **Descargar LYCOS-IDS2017** via `python run.py download-data` y fijar el
+   `EXPECTED_SHA256` en `scripts/download_data.py` tras la primera descarga
+   (política D-16 — el hash se pinea post-descarga real en el lab UD porque
+   LYCOS no publica checksum oficial).
+3. **Captura física WLAN** (deauth 802.11 + referencia benigna) — ver
+   `docs/capture_procedure.md` para el procedimiento completo con NIC
+   recomendada (Alfa AWUS036ACM chipset MT7612U) y Kali Live USB.
+4. **Ejecutar notebooks en orden sobre dataset real**: `notebooks/01_eda.ipynb`
+   → `02_preparation.ipynb` → `03_training.ipynb` → `04_evaluation.ipynb`.
+   Gate con `NBTEST=1 python -m pytest tests/test_*_notebook.py` o directo con
+   `jupyter nbconvert --execute notebook.ipynb`.
+5. **Generar `data/models/winner.pkl`** con `python scripts/export_winner.py`
+   una vez que los notebooks 03 y 04 hayan producido los 3 bundles entrenados
+   en `data/models/`.
+6. **Validación pre-demo** — `python scripts/qa_dryrun.py` debe imprimir
+   `=== Dry-run PASSED ===` sobre el PC final del lab antes de entrar a la
+   sustentación.
+
+### Documentos de sustentación
+
+- `docs/sustentacion.md` — Plan de la defensa (20 min + 10 min Q&A)
+- `docs/video_script.md` — Guion del video de backup (15 min con timestamps)
+- `docs/limitaciones.md` — 7 brechas paper-vs-código honestamente reconciliadas
+- `docs/model_metrics.md` — Tabla final del ganador (F1, Precision, Recall, FPR)
+- `docs/architecture.md` — Diagrama del flujo upload → features → modelo → riesgo → SQLite → UI
+- `docs/risk_matrix.md` — Política de riesgo 4 niveles (bajo/medio/alto/crítico)
+- `docs/capture_procedure.md` — Procedimiento de captura WLAN (lab UD + Kali Live)
+
+---
+
 ## Citación del paper
 
 Javier Álvarez, "Sistema inteligente de detección de amenazas en LAN/WLAN usando Machine Learning", Universidad Distrital Francisco José de Caldas, Redes de Comunicaciones III, docente Octavio José Salcedo Parra, Código 20202020028. Archivo: `20202020028_EntregaNo3 (1).pdf` (raíz del repositorio).
@@ -328,4 +383,4 @@ MIT — ver encabezado de `pyproject.toml`. Uso académico irrestricto; uso come
 
 ---
 
-*Última actualización: cierre de Phase 1 del roadmap (`.planning/ROADMAP.md`).*
+*Última actualización: cierre de Phase 8 del roadmap (`.planning/ROADMAP.md`) — 2026-04-19.*

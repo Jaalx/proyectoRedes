@@ -109,3 +109,49 @@ def test_readme_includes_dashboard_and_api_urls(readme_text: str):
     """El README debe indicar al evaluador dónde abrir la demo (127.0.0.1:8000 + 8501)."""
     assert "127.0.0.1:8000" in readme_text
     assert "127.0.0.1:8501" in readme_text
+
+
+# ---------------- Phase 8 final README update (DOC-04)
+
+
+def test_readme_has_estado_del_proyecto_section(readme_text: str):
+    """Phase 8 DOC-04: el README debe tener la sección de cierre con las 8 fases."""
+    assert "Estado del proyecto" in readme_text, "Falta la sección 'Estado del proyecto'"
+    # Debe enumerar las 8 fases (1..8)
+    for phase_num in range(1, 9):
+        assert f"| {phase_num} |" in readme_text, (
+            f"Falta la fila de Fase {phase_num} en la tabla de estado"
+        )
+
+
+def test_readme_lists_operator_pending_actions(readme_text: str):
+    """Phase 8 DOC-04: el README debe listar las acciones pendientes del operador."""
+    assert "Acciones pendientes del operador" in readme_text, (
+        "Falta la sección 'Acciones pendientes del operador'"
+    )
+    # Debe mencionar las acciones operativas clave del lab UD
+    critical_mentions = [
+        "Dry-run",                        # acción 1
+        "LYCOS-IDS2017",                  # acción 2 (dataset)
+        "Captura física WLAN",            # acción 3
+        "notebooks",                      # acción 4 (ejecutar notebooks)
+        "export_winner.py",               # acción 5 (winner.pkl)
+        "qa_dryrun.py",                   # acción 6 (validación pre-demo)
+    ]
+    missing = [m for m in critical_mentions if m not in readme_text]
+    assert not missing, f"Faltan menciones operativas en 'Acciones pendientes': {missing}"
+
+
+def test_readme_links_all_sustentacion_docs(readme_text: str):
+    """Phase 8 DOC-04: el README debe linkear los 7 docs de sustentación."""
+    expected_docs = [
+        "docs/sustentacion.md",
+        "docs/video_script.md",
+        "docs/limitaciones.md",
+        "docs/model_metrics.md",
+        "docs/architecture.md",
+        "docs/risk_matrix.md",
+        "docs/capture_procedure.md",
+    ]
+    missing = [d for d in expected_docs if d not in readme_text]
+    assert not missing, f"Faltan enlaces a docs/: {missing}"
