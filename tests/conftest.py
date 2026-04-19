@@ -150,3 +150,38 @@ skip_if_no_plotly = pytest.mark.skipif(
     not _has_plotly(),
     reason="plotly no instalado (pin 6.7.0 en requirements.txt)",
 )
+
+
+# --- Markers Phase 7 (07-02) -----------------------------------------
+# ``streamlit.testing.v1.AppTest`` (disponible desde Streamlit 1.28+, pin
+# 1.56.0) permite ejecutar páginas Streamlit headless contra mocks del
+# IDSClient. El marker skippea graceful cuando el host dev no tiene
+# streamlit instalado (dev host macOS arm64 suele correr sin streamlit;
+# el gate real corre en el venv del lab UD Python 3.11).
+#
+# Patrón análogo a ``skip_if_no_plotly`` y a los markers de Phase 4
+# (tensorflow / xgboost): ``except Exception`` por simetría, aunque
+# streamlit.testing.v1 rara vez lanza no-ImportError al import.
+
+def _has_streamlit_apptest() -> bool:
+    """Detecta si ``streamlit.testing.v1.AppTest`` está importable.
+
+    Retorna ``False`` si streamlit no está instalado o si la versión
+    pineada no expone el submódulo ``testing.v1`` (edge case de pin
+    1.56.0 en algunos dev hosts).
+    """
+    try:
+        from streamlit.testing.v1 import AppTest  # noqa: F401
+
+        return True
+    except Exception:
+        return False
+
+
+skip_if_no_streamlit_apptest = pytest.mark.skipif(
+    not _has_streamlit_apptest(),
+    reason=(
+        "streamlit.testing.v1.AppTest no importable "
+        "(pin 1.56.0 en requirements.txt)"
+    ),
+)
