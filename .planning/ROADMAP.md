@@ -75,7 +75,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Submódulo `ids.preprocess` (pipeline imblearn + stratified_split + joblib bundle) + 14 tests unitarios (MODEL-PREP-01, MODEL-PREP-02) — Wave 1
+- [x] 03-01-PLAN.md — Submódulo `ids.preprocess` (pipeline imblearn + stratified_split + joblib bundle) + 19 tests unitarios (MODEL-PREP-01, MODEL-PREP-02) — Wave 1 — **completed 2026-04-19** (19/19 tests passed, 100% branch coverage ids.preprocess; gate crítico `isinstance(pipe, imblearn.pipeline.Pipeline)` enforced; bundle dict {pipeline, sklearn_version, feature_names, saved_at}; 3 commits RED×2 → GREEN×1 con `--no-verify`)
 - [x] 03-02-PLAN.md — Submódulo `ids.features` (schema CICIDS2017 + NFStream→rename + add_segment + flow_extractor lazy import) + scapy fixture + skip_if_no_nfstream marker + 15 tests (DATA-04, DATA-05, MODEL-PREP-03) — Wave 1 (paralelo con 03-01) — **completed 2026-04-19** (13 passed + 2 skipped en dev host sin nfstream; 100 tests total sin regresión en Phase 1+2)
 - [ ] 03-03-PLAN.md — Test integración e2e `test_pipeline_e2e.py` — compone 03-01 + 03-02 end-to-end sobre fixture sintético in-memory (MODEL-PREP-03 anti-regression) — Wave 2
 
