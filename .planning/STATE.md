@@ -2,15 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Phase complete — ready for verification
+status: Ready to plan
 stopped_at: "Phase 04 COMPLETA (4/4 plans): MODEL-TRAIN-01/02/03/04 satisfechos end-to-end. 04-04 delta: notebooks/03_training.ipynb (318L JSON, 11 celdas nbformat v4: 4 md + 7 code) consumiendo las 7 APIs de 04-01/02/03 (load_or_synth, drop_leakage_features, normalize_labels, stratified_split, train_rf, train_xgb, train_autoencoder, save_model_bundle); flujo lineal carga->clean->split 80/20->train RF+XGB k=5 CV f1_macro->train AE benign-only p95->save 3 bundles (random_forest.pkl, xgboost.pkl, autoencoder.keras + sidecar meta.json)->summary JSON. Celda 8 con gate MODEL-TRAIN-03 #3: print literal 'Filas de ataque en train (EXCLUIDAS del AE): {n_attack_train:,}' + atributos n_train_benign_ introspecciónables. Bundle 8-keys por modelo (model, model_type, label_encoder, feature_names, sklearn_version, threshold, saved_at, cv_mean_f1); slots opcionales None donde semánticamente corresponde (threshold=None en RF/XGB; cv_mean_f1=None en AE). tests/test_training_notebook.py (66L) con @skipif NBTEST!=1 + subprocess sys.executable -m jupyter nbconvert --execute + tmp_path cross-platform + ExecutePreprocessor.timeout=300 + subprocess.timeout=420; full suite 136 passed + 9 skipped (baseline 136+8, +1 skipped del nuevo gate). 2 commits atómicos: effe0cb feat(04-04) + 9f5ad16 test(04-04), ambos con --no-verify (simetría con Phase 4 previos). Ejecución real del notebook diferida al venv lab UD Python 3.11 Windows con TF 2.21 + keras 3.14 + xgboost 3.2 + libomp instalados — NBTEST=1 pytest tests/test_training_notebook.py -v --timeout=600 produce los 3 bundles end-to-end sobre fixture synth N=5000 en ~60-150s. Phase 5 desbloqueada: load_model_bundle sobre los 3 artefactos + comparación cv_mean_f1 RF vs XGB + FPR AE sobre model.X_test_benign_ + winner selection; el patrón slicing pipe[:-2].transform(X_test) + pipe.named_steps['clf'].predict(...) heredado de Phase 3 03-03 está listo para scoring holdout."
-last_updated: "2026-04-19T06:42:38.773Z"
+last_updated: "2026-04-19T06:52:23.405Z"
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 14
   completed_plans: 14
-  percent: 100
 ---
 
 # Project State
@@ -24,8 +23,8 @@ See: .planning/PROJECT.md (updated 2026-04-18)
 
 ## Current Position
 
-Phase: 04 (modelado-rf-xgboost-autoencoder-k-5-cv) — EXECUTING
-Plan: 4 of 4 (Wave 3 — 04-04 notebook pending)
+Phase: 5
+Plan: Not started
 
 ## Performance Metrics
 
