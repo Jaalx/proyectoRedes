@@ -91,3 +91,33 @@ skip_if_no_tensorflow = pytest.mark.skipif(
     not _has_tensorflow(),
     reason="tensorflow no instalado (pin 2.21.0; ~500MB, probable que falte en dev host)",
 )
+
+
+# --- Markers Phase 5 (05-02) -----------------------------------------
+# SHAP 0.51.0 es opcional según decisiones de 05-CONTEXT: `docs/limitaciones.md`
+# documenta que el Autoencoder no tiene SHAP explainer estándar.
+#
+# Mismo patrón que los markers anteriores: dev host sin la dep skipea graceful;
+# lab UD Python 3.11 con todas las deps instaladas corre los tests en verde.
+
+def _has_shap() -> bool:
+    """shap 0.51.0; requiere numpy/numba compilados.
+
+    Puede faltar en dev host macOS arm64 o en Windows lab UD si no se instaló
+    explícitamente (shap está en requirements-dev.txt, no en requirements.txt).
+
+    Capturamos ``Exception`` (no solo ``ImportError``) por simetría con
+    ``_has_xgboost`` y ``_has_tensorflow`` — shap puede fallar al import con
+    errores de numba/llvmlite en Pythons recientes.
+    """
+    try:
+        import shap  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+skip_if_no_shap = pytest.mark.skipif(
+    not _has_shap(),
+    reason="shap no instalado (opcional; pip install shap==0.51.0 para activarlo)",
+)
