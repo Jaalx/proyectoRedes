@@ -46,21 +46,34 @@ def _has_sklearn() -> bool:
 
 
 def _has_xgboost() -> bool:
-    """xgboost 3.2.0 requiere libomp + c-deps (falla en macOS arm64 sin brew libomp)."""
+    """xgboost 3.2.0 requiere libomp + c-deps (falla en macOS arm64 sin brew libomp).
+
+    `import xgboost` puede lanzar `xgboost.core.XGBoostError` (NO ImportError)
+    cuando el paquete está instalado pero `libomp.dylib` no existe — el
+    __init__.py de xgboost importa `.tracker` que dispara `_load_lib()` y
+    crashea antes de que se complete el import top-level. Capturamos `Exception`
+    para que el skip marker degrade graceful en macOS arm64 sin brew install libomp.
+    """
     try:
         import xgboost  # noqa: F401
         return True
-    except ImportError:
+    except Exception:
         return False
 
 
 def _has_tensorflow() -> bool:
     """tensorflow 2.21 es ~500MB; probable que falte en dev host.
-    Keras 3 usa TF backend por default, así que este gate también protege Keras."""
+    Keras 3 usa TF backend por default, así que este gate también protege Keras.
+
+    Capturamos `Exception` (no solo ImportError) por simetría con `_has_xgboost`:
+    TF puede lanzar excepciones no-ImportError al import (CPU-feature mismatch,
+    CUDA runtime faltante, etc.). El skip marker debe degradar graceful en
+    cualquier fallo de carga de la librería nativa.
+    """
     try:
         import tensorflow  # noqa: F401
         return True
-    except ImportError:
+    except Exception:
         return False
 
 
