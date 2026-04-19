@@ -2,15 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Ready to plan
-stopped_at: "Completed 01-05-PLAN.md (README.md 331 líneas español + 14 tests estáticos PASSED; DOC-01 satisfied). Phase 01 automated portion 100% complete; DATA-02 physical capture remains deferred-to-user (lab UD gate). Full test suite: 65/65 passed, zero regressions."
-last_updated: "2026-04-19T04:08:15.883Z"
+status: Executing Phase 02
+stopped_at: "Completed 02-01-PLAN.md (src/ids/eda/{__init__,loader,inspect}.py + tests/test_eda_{loader,inspect}.py → 22 tests passed, 98.89% branch coverage on ids.eda; MODEL-EDA-03 code-side satisfied). Full test suite: 87/87 passed (65 Phase 1 + 22 Phase 2), zero regressions. Plan 02-02 (notebook) ready to start — fixture sintético habilita ejecución sin dataset real."
+last_updated: "2026-04-19T04:37:38Z"
 progress:
   total_phases: 8
   completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
-  percent: 0
+  total_plans: 7
+  completed_plans: 6
 ---
 
 # Project State
@@ -20,28 +19,27 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-18)
 
 **Core value:** El administrador de red sube un archivo .pcap del laboratorio y en pocos segundos ve una lista de alertas clasificadas por tipo de ataque y nivel de riesgo, con métricas del modelo documentadas y reproducibles.
-**Current focus:** Phase 01 — scaffolding-comprensi-n-del-negocio-y-kickoff-de-capturas-wlan
+**Current focus:** Phase 02 — comprension-de-los-datos-eda
 
 ## Current Position
 
-Phase: 2
-Plan: Not started
-
-Progress: [██░░░░░░░░] 25.0% (0/8 phases fully closed, 5/5 plans of Phase 01 — Phase 01 cannot close until DATA-02 physical capture is produced by user; everything else is green)
+Phase: 02 (comprension-de-los-datos-eda) — EXECUTING
+Plan: 2 of 2
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 5 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
-- Average duration: ~3.6 min
-- Total execution time: ~0.3 hours
+- Total plans completed: 6 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
+- Average duration: ~3.8 min
+- Total execution time: ~0.4 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01 | 5/5 | ~18 min | ~3.6 min |
+| 02 | 1/2 | ~5 min | ~5 min |
 
 **Per-plan execution metrics:**
 
@@ -52,11 +50,12 @@ Progress: [██░░░░░░░░] 25.0% (0/8 phases fully closed, 5/5 p
 | 01 | 03 | ~3 min | 2 | 3 |
 | 01 | 04 | ~3 min | 2 of 3 (Task 2 deferred to user) | 3 |
 | 01 | 05 | ~3 min | 1 | 2 |
+| 02 | 01 | ~5 min | 3 | 5 |
 
 **Recent Trend:**
 
-- Last 5 plans: 01-01 (6 min), 01-02 (3 min), 01-03 (3 min), 01-04 (3 min — partial), 01-05 (3 min)
-- Trend: on-track (parallel wave 2: 01-02 + 01-03 + 01-04 concurrent; wave 3: solo 01-05)
+- Last 5 plans: 01-02 (3 min), 01-03 (3 min), 01-04 (3 min — partial), 01-05 (3 min), 02-01 (5 min)
+- Trend: on-track (Phase 02 arrancó con RED×2 → GREEN×1 TDD cycle completo; 22 tests + 98.89% coverage)
 
 *Updated after each plan completion*
 
@@ -89,6 +88,12 @@ Recent decisions affecting current work:
 - 01-05: README.md lead con Windows PowerShell (3 comandos) + sección paralela macOS/Linux (`source .venv/bin/activate`) — optimizado para PC Windows del lab UD (target del evaluador), no neutral ni Unix-first
 - 01-05: 14 tests estáticos en `tests/test_readme.py` (10 del plan + 4 agregados por orchestrator requirement: cross-platform venv activation, Windows+macOS+Linux, DATA-02 gate con AWUS036ACM/MT7612U/Kali Live, API+Dashboard URLs) — cualquier cambio al README que borre una sección crítica rompe la suite
 - 01-05: README hace prominente el DATA-02 gate (sección con heading propio + blockquote + 7-step guide) — el gate no se oculta, se convierte en una checklist ejecutable para el usuario con escalación nominal a docente Octavio Salcedo si 802.11w MFP bloquea deauth
+- 02-01: Gate binario real-vs-synth como contrato del loader (`load_or_synth(data_dir, n_rows, seed) -> (DataFrame, Literal["real","synth"])`) — el notebook consumidor es lineal sin ifs; el fixture sintético habilita `nbconvert --execute` en dev host macOS sin dataset LYCOS de 1.5 GB
+- 02-01: Fixture sintético con conteos fijos de bugs (50 Inf + 30 NaN en `Flow Bytes/s`, 200 duplicados, 10% `BENIGN`→`Benign`) en vez de proporciones aleatorias — facilita tests deterministas sin tolerancias frágiles; refleja la realidad CICIDS2017 donde los bugs son conteos fijos por día/sesión
+- 02-01: `IssuesReport` con `@dataclass(frozen=True)` y `Mapping[str, int]` en vez de `dict` — señala inmutabilidad en el type hint; consumidores (notebook 02-02, Phase 3) hacen lookups, no mutan
+- 02-01: `LEAKAGE_FEATURES` pineada como `tuple[str, ...]` en `src/ids/eda/inspect.py` — cualquier cambio a esta lista debe sincronizar con tests + notebook 02-02 + sección "Dropped Features" en el mismo commit (política análoga a §9 de `docs/risk_matrix.md` de 01-02)
+- 02-01: `encoding="utf-8-sig"` como primer intento en `_load_real` (en vez de `"utf-8"`) — consume BOM automáticamente sin activar el fallback a `latin-1` innecesariamente (Pitfall 5 de RESEARCH)
+- 02-01: Tests ejecutados en Python 3.12 (venv `/tmp/ids-venv-eda` con pandas 2.2.3 + numpy 2.4.4 + pytest 8.4.2) en vez de 3.11 target — forward-compat garantizada por `from __future__ import annotations` + sintaxis 3.9+; el pin `requires-python = ">=3.11,<3.12"` sigue siendo el contrato para el lab UD Windows
 
 ### Pending Todos
 
@@ -120,6 +125,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T03:57:24Z
-Stopped at: Completed 01-05-PLAN.md (README.md 331 líneas español + 14 tests estáticos PASSED; DOC-01 satisfied). Phase 01 automated portion 100% complete; DATA-02 physical capture remains deferred-to-user (lab UD gate). Full test suite: 65/65 passed, zero regressions.
-Resume file: None — Phase 01 cannot advance to Phase 02 until DATA-02 physical capture is completed by user. Phase 02 (EDA) can start ANYWAY if user wants to run LAN-only EDA while WLAN captures wait.
+Last session: 2026-04-19T04:37:38Z
+Stopped at: Completed 02-01-PLAN.md (src/ids/eda/{__init__,loader,inspect}.py + tests/test_eda_{loader,inspect}.py → 22 tests passed, 98.89% branch coverage on ids.eda; MODEL-EDA-03 code-side satisfied). Full test suite: 87/87 passed (65 Phase 1 + 22 Phase 2), zero regressions. Plan 02-02 (notebook) ready to start — fixture sintético habilita ejecución sin dataset real.
+Resume file: .planning/phases/02-comprension-de-los-datos-eda/02-02-PLAN.md (notebook `01_eda.ipynb` puede consumir `load_or_synth`, `drop_leakage_features`, `normalize_labels`, `inspect_issues` desde `ids.eda` sin lógica interna).
