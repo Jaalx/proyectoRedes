@@ -147,7 +147,7 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | SETUP-04 | Phase 1 | Completed (01-01) |
 | SETUP-05 | Phase 1 | Completed (01-01) |
 | DATA-01 | Phase 2 | Pending |
-| DATA-02 | Phase 1 | Pending |
+| DATA-02 | Phase 1 | Pending user action — procedure + validator ready in 01-04; physical capture awaiting lab UD access |
 | DATA-03 | Phase 1 | Completed (01-03 dataset side + 01-04 capture side) |
 | DATA-04 | Phase 3 | Pending |
 | DATA-05 | Phase 3 | Pending |
