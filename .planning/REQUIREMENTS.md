@@ -1,0 +1,153 @@
+# Requirements: ProyectoRedes — Sistema inteligente de detección de amenazas LAN/WLAN
+
+**Defined:** 2026-04-18
+**Core Value:** El administrador de red sube un archivo .pcap del laboratorio y en pocos segundos ve una lista de alertas clasificadas por tipo de ataque y nivel de riesgo, con métricas del modelo documentadas y reproducibles.
+
+## v1 Requirements
+
+Requisitos del entregable final del semestre. Cada uno se mapea a una fase del roadmap. Cada requisito es **testable** y tiene dueño explícito de verificación (notebook, tests unitarios, demo manual, o documentación).
+
+### Setup y Reproducibilidad (SETUP)
+
+- [ ] **SETUP-01**: El repositorio se instala con `pip install -r requirements.txt` en un entorno Windows limpio (laboratorio UD)
+- [ ] **SETUP-02**: `requirements.txt` fija versiones exactas (`==`) para garantizar reproducibilidad — incluye `pandas==2.2.3`, `scikit-learn==1.8.0`, `xgboost==3.2.0`, `imbalanced-learn==0.14.1`, `fastapi==0.136.0`, `streamlit==1.56.0`, `nfstream==6.6.0`, `keras==3.14.0`, `tensorflow==2.21.0`
+- [ ] **SETUP-03**: `pyproject.toml` define el paquete `ids` (src-layout) instalable con `pip install -e .`
+- [ ] **SETUP-04**: `Makefile` expone targets `setup`, `download-data`, `train`, `run`, `test` que funcionan en macOS/Linux y equivalente `run.py` multiplataforma para Windows
+- [ ] **SETUP-05**: Random seeds fijados (`42`) en split, SMOTE, Random Forest, XGBoost y Autoencoder para reproducibilidad exacta de métricas
+
+### Datos (DATA)
+
+- [ ] **DATA-01**: Script que descarga el dataset CICIDS2017 (CSVs oficiales o LYCOS-IDS2017 con labels corregidos) a `data/raw/cicids2017/` y valida el hash de los archivos
+- [ ] **DATA-02**: Capturas propias en formato `.pcap` realizadas en el laboratorio UD con equipos Cisco 2900 y Catalyst 2960 para al menos dos ataques WLAN: desautenticación 802.11 y evil twin. Archivos versionados en `data/raw/captures/`
+- [ ] **DATA-03**: Notebook documenta el procedimiento de captura (herramienta, interfaz, modo monitor, duración) y las limitaciones de la adquisición
+- [ ] **DATA-04**: Módulo `src/ids/features/flow_extractor.py` que extrae features de flujo desde un `.pcap` usando NFStream con un esquema alineado con CICIDS2017
+- [ ] **DATA-05**: Función/módulo que agrega la columna `segment ∈ {LAN, WLAN}` a los flujos (LAN para CICIDS2017, WLAN para capturas propias) para habilitar evaluación segmentada
+
+### Modelo — EDA y Preparación (MODEL-EDA, MODEL-PREP)
+
+- [ ] **MODEL-EDA-01**: `notebooks/01_eda.ipynb` realiza análisis exploratorio sobre CICIDS2017 — distribuciones por clase, valores faltantes, correlaciones, detección de duplicados, detección de Inf/NaN en `Flow Bytes/s`, normalización de etiquetas
+- [ ] **MODEL-EDA-02**: Notebook incluye sección explícita "Known Dataset Issues" citando Engelen (WTMC 2021) y los 21 features miscalculados
+- [ ] **MODEL-EDA-03**: Notebook incluye sección explícita "Dropped Features" que justifica eliminar `Flow ID`, `Source IP`, `Source Port`, `Destination IP`, `Destination Port`, `Timestamp`, `Fwd Header Length.1` para prevenir data leakage
+- [ ] **MODEL-PREP-01**: `notebooks/02_preparation.ipynb` + `src/ids/preprocess/pipeline.py` construyen el pipeline `imblearn.pipeline.Pipeline([MinMaxScaler, OneHot, SMOTE])` — la división train/test (80/20 estratificada) sucede ANTES de cualquier resampling
+- [ ] **MODEL-PREP-02**: El pipeline de preprocesamiento se serializa a `data/models/preprocess.pkl` con `joblib.dump` y se valida que el archivo se carga sin errores
+- [ ] **MODEL-PREP-03**: Test de validación de esquema confirma que los features extraídos de un `.pcap` son compatibles columna a columna con CICIDS2017
+
+### Modelo — Entrenamiento y Evaluación (MODEL-TRAIN, MODEL-EVAL)
+
+- [ ] **MODEL-TRAIN-01**: `notebooks/03_training.ipynb` entrena un Random Forest dentro de `imblearn.Pipeline` con `StratifiedKFold(k=5)`
+- [ ] **MODEL-TRAIN-02**: El mismo notebook entrena un XGBoost dentro de `imblearn.Pipeline` con `StratifiedKFold(k=5)`
+- [ ] **MODEL-TRAIN-03**: El mismo notebook entrena un Autoencoder en Keras 3 / TensorFlow 2.21 exclusivamente sobre tráfico benigno (train/val split interno) con threshold de reconstrucción determinado en validación (percentil 95 o 99)
+- [ ] **MODEL-TRAIN-04**: Los tres modelos se serializan a `data/models/{random_forest,xgboost,autoencoder}.{pkl|keras}` con metadatos (LabelEncoder, `feature_names`, `sklearn_version`)
+- [ ] **MODEL-EVAL-01**: `notebooks/04_evaluation.ipynb` produce una tabla comparativa con Precision, Recall, F1-score y **FPR (False Positive Rate)** por modelo sobre el 20% de holdout
+- [ ] **MODEL-EVAL-02**: Notebook incluye matrices de confusión, curvas ROC y PR por modelo y por clase
+- [ ] **MODEL-EVAL-03**: Notebook selecciona el modelo ganador por criterio "mejor F1 con menor FPR" (alineado con paper Sección VI-E) y exporta `data/models/winner.pkl` (pipeline completo)
+- [ ] **MODEL-EVAL-04**: Notebook incluye análisis SHAP (`TreeExplainer` para RF/XGBoost) — summary plot y al menos un waterfall/force plot por clase de ataque
+- [ ] **MODEL-EVAL-05**: Notebook produce métricas segmentadas por `segment ∈ {LAN, WLAN}` — la gráfica que demuestra la contribución académica del paper
+- [ ] **MODEL-EVAL-06**: Notebook incluye evaluación cross-dataset (CICIDS2017 vs. capturas propias) documentando honestamente la degradación de métricas
+- [ ] **MODEL-EVAL-07**: `docs/model_metrics.md` versiona todas las métricas del modelo ganador (reproducibles desde el notebook)
+
+### API REST (API)
+
+- [ ] **API-01**: `src/ids/inference.py` expone `classify_flows(df: DataFrame) → List[AlertRecord]` — la única fachada que orquesta features → preprocess → model → risk → storage; es la función que llaman tanto la API como los notebooks
+- [ ] **API-02**: FastAPI endpoint `POST /classify` acepta un payload JSON (lote de flujos) y devuelve clasificación, confianza, nivel de riesgo y tipo de ataque inferido
+- [ ] **API-03**: FastAPI endpoint `POST /upload` acepta un archivo `.pcap` o CSV multipart, lo procesa y devuelve el arreglo de alertas generadas
+- [ ] **API-04**: FastAPI endpoint `GET /events` devuelve historial paginado desde SQLite con filtros por `attack_type`, `segment`, `risk_level` y rango de fechas
+- [ ] **API-05**: FastAPI endpoint `GET /metrics` expone métricas del modelo cargado (F1, Precision, Recall, FPR) leídas de `docs/model_metrics.md`
+- [ ] **API-06**: La API carga el modelo una sola vez en `@app.on_event("startup")` y usa `@lru_cache` para el registro de modelos
+- [ ] **API-07**: La API se ejecuta con `uvicorn src.ids.api.main:app` vinculada a `127.0.0.1:8000` por defecto (no expone en red)
+- [ ] **API-08**: OpenAPI/Swagger disponible en `http://127.0.0.1:8000/docs` para inspección durante la sustentación
+
+### Persistencia (STORE)
+
+- [ ] **STORE-01**: `src/ids/storage/` usa `sqlite3` stdlib (no SQLAlchemy) con `PRAGMA journal_mode=WAL` habilitado al arrancar
+- [ ] **STORE-02**: Esquema SQLite incluye tablas `events`, `alerts`, `runs` con columnas: timestamp, src_ip, dst_ip, flow_id, predicted_class, confidence, risk_level, attack_type, segment
+- [ ] **STORE-03**: El pipeline de inferencia (`classify_flows`) persiste cada alerta en la tabla correspondiente de forma transaccional
+- [ ] **STORE-04**: La base SQLite se ubica en `data/ids.db` y se crea automáticamente si no existe
+
+### Clasificación de Riesgo (RISK)
+
+- [ ] **RISK-01**: `src/ids/risk/scorer.py` es una función pura `score(label, confidence, attack_type) → {bajo, medio, alto, crítico}` sin efectos secundarios
+- [ ] **RISK-02**: La tabla de decisión está documentada — por ejemplo: benigno→N/A, anomalía + confianza<0.6→bajo, DoS/port scan→medio, ARP spoof/evil twin→alto, deauth + confianza>0.9→crítico
+- [ ] **RISK-03**: Tests unitarios cubren todas las ramas de la tabla de decisión (coverage de ramas)
+
+### Dashboard (DASH)
+
+- [ ] **DASH-01**: `dashboard/app.py` es una app Streamlit multipage con páginas `Resumen`, `Alertas`, `Historial`
+- [ ] **DASH-02**: La página Alertas permite subir un `.pcap` o CSV y muestra una tabla con las alertas detectadas, con el nivel de riesgo coloreado (bajo=verde, medio=amarillo, alto=naranja, crítico=rojo)
+- [ ] **DASH-03**: El dashboard incluye al menos 3 visualizaciones Plotly: serie temporal de eventos, barra de conteos por tipo de ataque, donut/pie de distribución de riesgo
+- [ ] **DASH-04**: Los filtros permiten segmentar por tipo de ataque y por `segment ∈ {LAN, WLAN}`
+- [ ] **DASH-05**: La página Historial consulta `GET /events` y muestra paginación + filtros por rango de fechas
+- [ ] **DASH-06**: Botón de descarga (`st.download_button`) que exporta las alertas visibles a CSV
+- [ ] **DASH-07**: El dashboard consume la API vía `httpx` en un cliente wrapper `api_client.IDSClient` — **no importa `ids.inference` directamente** (anti-pattern prohibido)
+- [ ] **DASH-08**: `.streamlit/config.toml` configura `maxUploadSize=1024` para permitir archivos `.pcap` grandes
+
+### Documentación (DOC)
+
+- [ ] **DOC-01**: `README.md` en español con instrucciones de instalación y ejecución que funcionen en Windows del laboratorio UD — 3 comandos máximo (install, train, run)
+- [ ] **DOC-02**: `docs/` contiene documentación por fase CRISP-DM alineada con el paper IEEE — incluye sección explícita "Limitaciones" que reconcilia las 7 brechas paper-vs-código (ataques WLAN sin muestras de entrenamiento, LSTM mencionado pero no implementado, referencias a 94.3% como baseline, notificaciones automáticas limitadas al dashboard, métricas sobre capturas propias, features RSSI/management-frame, validación en producción como trabajo futuro)
+- [ ] **DOC-03**: `docs/architecture.md` documenta el diagrama de componentes y el flujo de datos upload→features→modelo→riesgo→almacenamiento→UI
+
+### Calidad (QA)
+
+- [ ] **QA-01**: `tests/` con pytest 8.3.5 incluye al menos: test de determinismo de extracción de features, test de cobertura de ramas del clasificador de riesgo, smoke test de los 4 endpoints de la API, test de carga/serialización del modelo ganador
+- [ ] **QA-02**: Dry-run de instalación sobre un equipo Windows limpio del laboratorio UD (validación de SETUP-01)
+- [ ] **QA-03**: Modelo ganador pre-entrenado (`data/models/winner.pkl`) incluido en el repositorio para demo rápida sin re-entrenamiento en vivo
+- [ ] **QA-04**: Video de demostración pre-grabado (backup para sustentación) que muestra el flujo completo: upload → detección → alerta → historial
+
+## v2 Requirements
+
+Requisitos aplazados explícitamente (no están en el roadmap actual). Permiten responder "¿por qué no hicieron X?" durante la sustentación.
+
+### Detección Avanzada (ADV)
+
+- **ADV-01**: LSTM para detección de patrones temporales (mencionado en paper Sección IX como trabajo futuro)
+- **ADV-02**: Autoencoder variacional para detección de día cero
+- **ADV-03**: Integración con análisis UEBA de usuarios (referencia [5] en el paper)
+
+### Operación (OPS)
+
+- **OPS-01**: Captura en vivo desde la interfaz de red (requiere permisos root + modo monitor)
+- **OPS-02**: Notificaciones por correo electrónico cuando se detecta un ataque crítico
+- **OPS-03**: Despliegue en producción con Docker + autenticación + hardening
+
+### Dataset (DATASET)
+
+- **DATASET-01**: Integración con AWID o dataset específico de WLAN para aumentar cobertura de ataques 802.11
+- **DATASET-02**: Generación sintética de ataques WLAN mediante simulación
+
+## Out of Scope
+
+Explícitamente excluidos. Documentados para prevenir scope creep durante la ejecución.
+
+| Feature | Reason |
+|---------|--------|
+| Docker / Kubernetes / Kafka / Redis | Restricción explícita del proyecto: entorno universitario simple, setup `pip install` |
+| Frontend React | Se eligió Streamlit por simplicidad; suficiente para demo académica |
+| Backend Flask | Se eligió FastAPI por OpenAPI automático y validación Pydantic |
+| Autenticación de usuarios / multi-tenancy | No hay usuarios en una demo académica; un único evaluador sustenta |
+| Captura de tráfico en vivo desde el navegador | Arquitectura del paper: sniffers producen `.pcap` externamente, la web consume archivos |
+| LSTM / Autoencoder variacional | Trabajo futuro según paper Sección IX; fuera del alcance de esta entrega |
+| PostgreSQL / ORM / Alembic migrations | SQLite suficiente para logs de demo; SQLAlchemy overkill a esta escala |
+| Integración con UEBA / telemetría de usuarios | Mencionado como complementario en paper Sección III-C; no es entregable mínimo |
+| Notificaciones externas (email / Slack / Telegram) | Las alertas se muestran en el dashboard; satisface "notificaciones" según paper Sección VI-F |
+| Multi-modelo servido en producción (elegir modelo en la API) | Paper compromete entregar UN ganador; los 3 se comparan solo en el notebook |
+| CI/CD automatizado / tests end-to-end en navegador | Entregable académico, no producto de producción |
+| Detección de día cero / robustez adversarial | Trabajo futuro en paper Sección IX |
+| Búsqueda de hiperparámetros a gran escala (AutoML) | Validación cruzada k=5 con defaults defendibles es suficiente para la metodología del paper |
+
+## Traceability
+
+Mapeo de requisitos a fases. Lo completa el roadmapper.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| (pending — populated during roadmap creation) | — | Pending |
+
+**Coverage:**
+- v1 requirements: 54 total
+- Mapped to phases: 0 (pending roadmap)
+- Unmapped: 54 ⚠️
+
+---
+*Requirements defined: 2026-04-18*
+*Last updated: 2026-04-18 after initial definition*
