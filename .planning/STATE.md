@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Executing Phase 01
-stopped_at: "Completed 01-02-PLAN.md (risk scorer: función pura + 33 tests 100% coverage + risk_matrix.md)"
-last_updated: "2026-04-19T03:45:49Z"
+status: Phase 01 automated portion complete — DATA-02 physical capture deferred to user
+stopped_at: "Completed 01-05-PLAN.md (README.md en español 331 líneas + 14 tests estáticos — DOC-01 satisfied)"
+last_updated: "2026-04-19T03:57:24Z"
 progress:
   total_phases: 8
   completed_phases: 0
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State
@@ -23,24 +23,24 @@ See: .planning/PROJECT.md (updated 2026-04-18)
 
 ## Current Position
 
-Phase: 01 (scaffolding-comprensi-n-del-negocio-y-kickoff-de-capturas-wlan) — EXECUTING
-Plan: 5 of 5 (next: 01-05 README; wave 2 parallel 01-02 + 01-03 + 01-04 cerrado)
+Phase: 01 (scaffolding-comprensi-n-del-negocio-y-kickoff-de-capturas-wlan) — AUTOMATED PORTION COMPLETE
+Plan: 5 of 5 — all plans executed; DATA-02 physical capture pending-user-action (lab UD gate)
 
-Progress: [█████░░░░░] 22.5% (1/8 phases, 4/5 plans of Phase 01 — con 01-04 partial: DATA-02 physical capture pending)
+Progress: [██░░░░░░░░] 25.0% (0/8 phases fully closed, 5/5 plans of Phase 01 — Phase 01 cannot close until DATA-02 physical capture is produced by user; everything else is green)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 4 (01-04 is partial — automated portion only; DATA-02 capture deferred)
-- Average duration: ~4 min
-- Total execution time: ~0.25 hours
+- Total plans completed: 5 (01-04 is partial — automated portion only; DATA-02 physical capture deferred-to-user)
+- Average duration: ~3.6 min
+- Total execution time: ~0.3 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01 | 4/5 | ~15 min | ~4 min |
+| 01 | 5/5 | ~18 min | ~3.6 min |
 
 **Per-plan execution metrics:**
 
@@ -50,11 +50,12 @@ Progress: [█████░░░░░] 22.5% (1/8 phases, 4/5 plans of Phase
 | 01 | 02 | ~3 min | 3 | 4 |
 | 01 | 03 | ~3 min | 2 | 3 |
 | 01 | 04 | ~3 min | 2 of 3 (Task 2 deferred to user) | 3 |
+| 01 | 05 | ~3 min | 1 | 2 |
 
 **Recent Trend:**
 
-- Last 5 plans: 01-01 (6 min), 01-02 (3 min), 01-03 (3 min), 01-04 (3 min — partial)
-- Trend: on-track (parallel wave 2: 01-02 + 01-03 + 01-04 concurrent)
+- Last 5 plans: 01-01 (6 min), 01-02 (3 min), 01-03 (3 min), 01-04 (3 min — partial), 01-05 (3 min)
+- Trend: on-track (parallel wave 2: 01-02 + 01-03 + 01-04 concurrent; wave 3: solo 01-05)
 
 *Updated after each plan completion*
 
@@ -84,6 +85,9 @@ Recent decisions affecting current work:
 - 01-02: `Literal["bajo","medio","alto","crítico"]` elegido sobre `Enum` — cero overhead, string equality directa, serializa nativo a SQLite TEXT en Phase 6
 - 01-02: 31 tuplas en parametrize (vs 29 mínimas del plan) — 2 boundary extra (conf=0.0 y conf=1.0) para garantizar clamping; coverage branch 100% (fail_under=95 superado con margen)
 - 01-02: Política de sincronización triple obligatoria — cambios a `_BASE_BY_ATTACK`, `_DEMOTE_THRESHOLD`, `_PROMOTE_THRESHOLD` deben tocar `scorer.py` + `test_risk.py` + `risk_matrix.md` en el mismo commit (§9 del doc)
+- 01-05: README.md lead con Windows PowerShell (3 comandos) + sección paralela macOS/Linux (`source .venv/bin/activate`) — optimizado para PC Windows del lab UD (target del evaluador), no neutral ni Unix-first
+- 01-05: 14 tests estáticos en `tests/test_readme.py` (10 del plan + 4 agregados por orchestrator requirement: cross-platform venv activation, Windows+macOS+Linux, DATA-02 gate con AWUS036ACM/MT7612U/Kali Live, API+Dashboard URLs) — cualquier cambio al README que borre una sección crítica rompe la suite
+- 01-05: README hace prominente el DATA-02 gate (sección con heading propio + blockquote + 7-step guide) — el gate no se oculta, se convierte en una checklist ejecutable para el usuario con escalación nominal a docente Octavio Salcedo si 802.11w MFP bloquea deauth
 
 ### Pending Todos
 
@@ -115,6 +119,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T03:48:00Z
-Stopped at: Completed 01-04-PLAN.md automated portion (capture_procedure.md + verify_capture.py CLI + 3 unit tests PASS); DATA-02 physical capture deferred to user (lab UD gate). Parallel wave 01-02 + 01-03 + 01-04 all closed.
-Resume file: .planning/phases/01-scaffolding-comprensi-n-del-negocio-y-kickoff-de-capturas-wlan/01-05-PLAN.md
+Last session: 2026-04-19T03:57:24Z
+Stopped at: Completed 01-05-PLAN.md (README.md 331 líneas español + 14 tests estáticos PASSED; DOC-01 satisfied). Phase 01 automated portion 100% complete; DATA-02 physical capture remains deferred-to-user (lab UD gate). Full test suite: 65/65 passed, zero regressions.
+Resume file: None — Phase 01 cannot advance to Phase 02 until DATA-02 physical capture is completed by user. Phase 02 (EDA) can start ANYWAY if user wants to run LAN-only EDA while WLAN captures wait.

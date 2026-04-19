@@ -83,7 +83,7 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 
 ### Documentación (DOC)
 
-- [ ] **DOC-01**: `README.md` en español con instrucciones de instalación y ejecución que funcionen en Windows del laboratorio UD — 3 comandos máximo (install, train, run)
+- [x] **DOC-01**: `README.md` en español con instrucciones de instalación y ejecución que funcionen en Windows del laboratorio UD — 3 comandos máximo (install, train, run) — *completed in 01-05 (README.md 331 líneas: lead Windows PowerShell + sección macOS/Linux paralela + 6 run.py subcommands + troubleshooting Windows + DATA-02 gate prominente + 14 tests estáticos PASSED)*
 - [ ] **DOC-02**: `docs/` contiene documentación por fase CRISP-DM alineada con el paper IEEE — incluye sección explícita "Limitaciones" que reconcilia las 7 brechas paper-vs-código (ataques WLAN sin muestras de entrenamiento, LSTM mencionado pero no implementado, referencias a 94.3% como baseline, notificaciones automáticas limitadas al dashboard, métricas sobre capturas propias, features RSSI/management-frame, validación en producción como trabajo futuro)
 - [ ] **DOC-03**: `docs/architecture.md` documenta el diagrama de componentes y el flujo de datos upload→features→modelo→riesgo→almacenamiento→UI
 
@@ -191,7 +191,7 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | DASH-06 | Phase 7 | Pending |
 | DASH-07 | Phase 7 | Pending |
 | DASH-08 | Phase 7 | Pending |
-| DOC-01 | Phase 1 | Pending |
+| DOC-01 | Phase 1 | Complete (01-05) |
 | DOC-02 | Phase 5 | Pending |
 | DOC-03 | Phase 5 | Pending |
 | QA-01 | Phase 8 | Pending |
