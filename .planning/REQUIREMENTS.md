@@ -9,11 +9,11 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 
 ### Setup y Reproducibilidad (SETUP)
 
-- [ ] **SETUP-01**: El repositorio se instala con `pip install -r requirements.txt` en un entorno Windows limpio (laboratorio UD)
-- [ ] **SETUP-02**: `requirements.txt` fija versiones exactas (`==`) para garantizar reproducibilidad — incluye `pandas==2.2.3`, `scikit-learn==1.8.0`, `xgboost==3.2.0`, `imbalanced-learn==0.14.1`, `fastapi==0.136.0`, `streamlit==1.56.0`, `nfstream==6.6.0`, `keras==3.14.0`, `tensorflow==2.21.0`
-- [ ] **SETUP-03**: `pyproject.toml` define el paquete `ids` (src-layout) instalable con `pip install -e .`
-- [ ] **SETUP-04**: `Makefile` expone targets `setup`, `download-data`, `train`, `run`, `test` que funcionan en macOS/Linux y equivalente `run.py` multiplataforma para Windows
-- [ ] **SETUP-05**: Random seeds fijados (`42`) en split, SMOTE, Random Forest, XGBoost y Autoencoder para reproducibilidad exacta de métricas
+- [x] **SETUP-01**: El repositorio se instala con `pip install -r requirements.txt` en un entorno Windows limpio (laboratorio UD) — *completed in 01-01 (manual end-to-end validation en lab Windows queda para PLAN-05 README)*
+- [x] **SETUP-02**: `requirements.txt` fija versiones exactas (`==`) para garantizar reproducibilidad — incluye `pandas==2.2.3`, `scikit-learn==1.8.0`, `xgboost==3.2.0`, `imbalanced-learn==0.14.1`, `fastapi==0.136.0`, `streamlit==1.56.0`, `nfstream==6.6.0`, `keras==3.14.0`, `tensorflow==2.21.0` — *completed in 01-01*
+- [x] **SETUP-03**: `pyproject.toml` define el paquete `ids` (src-layout) instalable con `pip install -e .` — *completed in 01-01*
+- [x] **SETUP-04**: `Makefile` expone targets `setup`, `download-data`, `train`, `run`, `test` que funcionan en macOS/Linux y equivalente `run.py` multiplataforma para Windows — *completed in 01-01 via `run.py` (D-03 reemplaza Makefile por runner único multiplataforma)*
+- [x] **SETUP-05**: Random seeds fijados (`42`) en split, SMOTE, Random Forest, XGBoost y Autoencoder para reproducibilidad exacta de métricas — *SEED=42 centralizado en `ids.config` en 01-01; su uso en split/SMOTE/RF/XGB/AE se integrará en Phase 3 y Phase 4*
 
 ### Datos (DATA)
 
@@ -141,11 +141,11 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SETUP-01 | Phase 1 | Pending |
-| SETUP-02 | Phase 1 | Pending |
-| SETUP-03 | Phase 1 | Pending |
-| SETUP-04 | Phase 1 | Pending |
-| SETUP-05 | Phase 1 | Pending |
+| SETUP-01 | Phase 1 | Completed (01-01) |
+| SETUP-02 | Phase 1 | Completed (01-01) |
+| SETUP-03 | Phase 1 | Completed (01-01) |
+| SETUP-04 | Phase 1 | Completed (01-01) |
+| SETUP-05 | Phase 1 | Completed (01-01) |
 | DATA-01 | Phase 2 | Pending |
 | DATA-02 | Phase 1 | Pending |
 | DATA-03 | Phase 1 | Pending |

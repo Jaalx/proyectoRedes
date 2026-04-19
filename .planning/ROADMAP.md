@@ -36,7 +36,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 5 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Scaffolding paquete `ids` + `requirements.txt` pineado + `run.py` multiplataforma (SETUP-01..05)
+- [x] 01-01-PLAN.md — Scaffolding paquete `ids` + `requirements.txt` pineado + `run.py` multiplataforma (SETUP-01..05) — **completed 2026-04-18**
 - [ ] 01-02-PLAN.md — Risk scorer pure function + tests parametrizados + `docs/risk_matrix.md` (RISK-01..03)
 - [ ] 01-03-PLAN.md — `scripts/download_data.py` con SHA256 + provenance JSON para LYCOS-IDS2017 (DATA-03)
 - [ ] 01-04-PLAN.md — `docs/capture_procedure.md` + captura física deauth 802.11 + benigna WLAN (DATA-02, DATA-03) — gated by lab access
@@ -146,7 +146,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN | 0/5 | Planned | - |
+| 1. Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN | 1/5 | In progress | - |
 | 2. Comprensión de los Datos (EDA) | 0/TBD | Not started | - |
 | 3. Preparación de Datos y Extracción de Features | 0/TBD | Not started | - |
 | 4. Modelado — RF + XGBoost + Autoencoder (k=5 CV) | 0/TBD | Not started | - |

@@ -2,16 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 1 context gathered
-last_updated: "2026-04-19T02:45:43.055Z"
-last_activity: 2026-04-18 — Roadmap created from REQUIREMENTS.md (57 v1 requirements mapped to 8 CRISP-DM-aligned phases)
+status: Executing Phase 01
+stopped_at: "Completed 01-01-PLAN.md (scaffolding paquete ids)"
+last_updated: "2026-04-19T03:37:06Z"
 progress:
   total_phases: 8
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_plans: 5
+  completed_plans: 1
 ---
 
 # Project State
@@ -21,35 +19,39 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-18)
 
 **Core value:** El administrador de red sube un archivo .pcap del laboratorio y en pocos segundos ve una lista de alertas clasificadas por tipo de ataque y nivel de riesgo, con métricas del modelo documentadas y reproducibles.
-**Current focus:** Phase 1 — Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN
+**Current focus:** Phase 01 — scaffolding-comprensi-n-del-negocio-y-kickoff-de-capturas-wlan
 
 ## Current Position
 
-Phase: 1 of 8 (Scaffolding, Comprensión del Negocio y Kickoff de Capturas WLAN)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-04-18 — Roadmap created from REQUIREMENTS.md (57 v1 requirements mapped to 8 CRISP-DM-aligned phases)
+Phase: 01 (scaffolding-comprensi-n-del-negocio-y-kickoff-de-capturas-wlan) — EXECUTING
+Plan: 2 of 5 (next: 01-02 risk scorer)
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██░░░░░░░░] 12.5% (1/8 phases, 1/5 plans of Phase 01)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 0
-- Average duration: n/a
-- Total execution time: 0 hours
+- Total plans completed: 1
+- Average duration: ~6 min
+- Total execution time: ~0.1 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 01 | 1/5 | ~6 min | ~6 min |
+
+**Per-plan execution metrics:**
+
+| Phase | Plan | Duration | Tasks | Files |
+|-------|------|----------|-------|-------|
+| 01 | 01 | ~6 min | 3 | 16 |
 
 **Recent Trend:**
 
-- Last 5 plans: —
-- Trend: n/a
+- Last 5 plans: 01-01 (6 min)
+- Trend: on-track
 
 *Updated after each plan completion*
 
@@ -64,6 +66,10 @@ Recent decisions affecting current work:
 - Roadmap: `imblearn.Pipeline` mandatorio desde Phase 3; split 80/20 antes de cualquier resampling (bloquea SMOTE leakage por construcción)
 - Roadmap: Capturas WLAN adelantadas a Phase 1 — mayor riesgo de calendario (acceso al lab UD + modo monitor)
 - Roadmap: DOC-02 "Limitaciones" con las 7 brechas paper-vs-código es gate obligatorio de Phase 5
+- 01-01: Licencia MIT (D-21 delegó a Claude) — SPDX-canónica; evita que herramientas de análisis confundan "Academic Use Only" que no tiene identifier estándar
+- 01-01: `.gitignore` usa `data/models/*` (no `data/models/`) para permitir negación `!data/models/winner.pkl` — gitignore(5) no re-incluye archivos cuyo directorio padre está excluido
+- 01-01: Validación end-to-end `pip install -e .` diferida al lab Windows UD (dev host macOS sin Python 3.11); smoke test alternativo `PYTHONPATH=src python -c "import ids"` sí se ejecutó y retornó `0.1.0`
+- 01-01: Patrón TDD obligatorio para módulos code — RED commit (`test(...)`) antes de GREEN commit (`feat(...)`); Task 1 exento por ser solo archivos de configuración
 
 ### Pending Todos
 
@@ -95,6 +101,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T02:45:43.051Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-scaffolding-comprensi-n-del-negocio-y-kickoff-de-capturas-wlan/01-CONTEXT.md
+Last session: 2026-04-19T03:37:06Z
+Stopped at: Completed 01-01-PLAN.md (scaffolding paquete ids)
+Resume file: .planning/phases/01-scaffolding-comprensi-n-del-negocio-y-kickoff-de-capturas-wlan/01-02-PLAN.md
