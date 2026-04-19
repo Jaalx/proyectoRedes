@@ -1,3 +1,19 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+status: planning
+stopped_at: Phase 1 context gathered
+last_updated: "2026-04-19T02:45:43.055Z"
+last_activity: 2026-04-18 — Roadmap created from REQUIREMENTS.md (57 v1 requirements mapped to 8 CRISP-DM-aligned phases)
+progress:
+  total_phases: 8
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+---
+
 # Project State
 
 ## Project Reference
@@ -19,6 +35,7 @@ Progress: [░░░░░░░░░░] 0%
 ## Performance Metrics
 
 **Velocity:**
+
 - Total plans completed: 0
 - Average duration: n/a
 - Total execution time: 0 hours
@@ -30,6 +47,7 @@ Progress: [░░░░░░░░░░] 0%
 | - | - | - | - |
 
 **Recent Trend:**
+
 - Last 5 plans: —
 - Trend: n/a
 
@@ -56,11 +74,13 @@ None yet.
 ### Blockers/Concerns
 
 Gates críticos vigilados:
+
 - Phase 1: Viabilidad de capturas WLAN (acceso al lab UD + NIC modo monitor) — escalación al docente si falla
 - Phase 3: Estructura `imblearn.Pipeline` verificada por test ANTES de Phase 4 (evita re-training de 1-2 días)
 - Phase 5: DOC-02 "Limitaciones" redactada antes de cerrar la fase
 
 Research flags pendientes:
+
 - Phase 2→3: Decisión CICFlowMeter vs NFStream (21 bugs CICIDS2017) — correr `/gsd:research-phase`
 - Phase 3→4: Metodología threshold Autoencoder (benign-only, val/test tripartito)
 - Phase 4→5: Evaluación por segmento LAN/WLAN (sin receta estándar)
@@ -75,6 +95,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-18
-Stopped at: ROADMAP.md created, REQUIREMENTS.md trazabilidad actualizada — lista para `/gsd:plan-phase 1`
-Resume file: None
+Last session: 2026-04-19T02:45:43.051Z
+Stopped at: Phase 1 context gathered
+Resume file: .planning/phases/01-scaffolding-comprensi-n-del-negocio-y-kickoff-de-capturas-wlan/01-CONTEXT.md
