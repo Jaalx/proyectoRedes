@@ -111,7 +111,12 @@ Plans:
   3. El notebook incluye un `shap.summary_plot` global + al menos un waterfall/force plot por cada clase de ataque presente, y produce una tabla/barra comparativa de F1 por `segment ∈ {LAN, WLAN}` — el artefacto que sustenta la contribución académica del paper
   4. El notebook ejecuta una sección explícita "Cross-dataset evaluation" cargando las capturas propias como test set secundario y reporta honestamente la degradación de métricas (no se oculta)
   5. `docs/model_metrics.md` está versionado en git con los números del ganador, `docs/architecture.md` diagrama el flujo upload→features→modelo→riesgo→SQLite→UI, y `docs/limitaciones.md` (sección de DOC-02) enumera las 7 brechas paper-vs-código con un párrafo de reconciliación cada una
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — Submódulo `src/ids/evaluation/` (metrics + winner + statistical + segment_eval + cross_dataset) + 13 tests unitarios sobre fixtures sintéticos (MODEL-EVAL-01, MODEL-EVAL-03, MODEL-EVAL-05, MODEL-EVAL-06) — Wave 1
+- [ ] 05-02-PLAN.md — Notebook `notebooks/04_evaluation.ipynb` (13+ celdas CRISP-DM Fase 5) + NBTEST=1 gate + marker `skip_if_no_shap` + `docs/limitaciones.md` (7 brechas paper-vs-código) + `docs/model_metrics.md` + `docs/architecture.md` (MODEL-EVAL-01..07, DOC-02, DOC-03) — Wave 2 (consume 05-01)
+- [ ] 05-03-PLAN.md — CLI standalone `scripts/export_winner.py` + 5 tests subprocess — failsafe de regeneración de `data/models/winner.pkl` sin abrir Jupyter (MODEL-EVAL-03) — Wave 2 (paralelo con 05-02; cero overlap de archivos)
 
 **Research flag**: Antes de planificar Phase 5 en detalle, correr `/gsd:research-phase` sobre metodología de evaluación por segmento LAN/WLAN — no existe receta estándar para combinar CICIDS2017 (LAN) con capturas propias (WLAN) y reportar métricas conjuntas defendibles.
 
@@ -165,7 +170,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 2. Comprensión de los Datos (EDA) | 2/2 (02-01 helpers + 02-02 notebook) | Complete | 2026-04-19 |
 | 3. Preparación de Datos y Extracción de Features | 3/3 (Wave 1: 03-01 ids.preprocess + 03-02 ids.features paralelo; Wave 2: 03-03 e2e integration) | Complete (notebook + .pkl diferidos al lab UD, mismo patrón Phase 2) | 2026-04-19 |
 | 4. Modelado — RF + XGBoost + Autoencoder (k=5 CV) | 4/4 (Wave 1: 04-01 shared infra `ids.models.*` ✓; Wave 2: 04-02 RF+XGB ✓ + 04-03 AE ✓ paralelo; Wave 3: 04-04 notebook ✓) | Complete (ejecución real del notebook `03_training.ipynb` diferida al venv lab UD Windows gate NBTEST=1, mismo patrón Phase 2) | 2026-04-19 |
-| 5. Evaluación, Selección del Ganador y Diferenciadores | 0/TBD | Not started | - |
+| 5. Evaluación, Selección del Ganador y Diferenciadores | 0/3 (Wave 1: 05-01 submódulo `ids.evaluation`; Wave 2: 05-02 notebook+docs || 05-03 export CLI paralelo) | Not started | - |
 | 6. Despliegue A — Fachada de Inferencia, API REST y Persistencia | 0/TBD | Not started | - |
 | 7. Despliegue B — Dashboard Streamlit Multipágina | 0/TBD | Not started | - |
 | 8. Reproducibilidad, QA y Preparación de Sustentación | 0/TBD | Not started | - |
