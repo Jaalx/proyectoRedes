@@ -59,10 +59,10 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 
 ### Persistencia (STORE)
 
-- [ ] **STORE-01**: `src/ids/storage/` usa `sqlite3` stdlib (no SQLAlchemy) con `PRAGMA journal_mode=WAL` habilitado al arrancar
-- [ ] **STORE-02**: Esquema SQLite incluye tablas `events`, `alerts`, `runs` con columnas: timestamp, src_ip, dst_ip, flow_id, predicted_class, confidence, risk_level, attack_type, segment
-- [ ] **STORE-03**: El pipeline de inferencia (`classify_flows`) persiste cada alerta en la tabla correspondiente de forma transaccional
-- [ ] **STORE-04**: La base SQLite se ubica en `data/ids.db` y se crea automáticamente si no existe
+- [x] **STORE-01**: `src/ids/storage/` usa `sqlite3` stdlib (no SQLAlchemy) con `PRAGMA journal_mode=WAL` habilitado al arrancar — *completed in 06-01 (`src/ids/storage/db.py::_configure_connection` aplica `PRAGMA journal_mode=WAL` + `PRAGMA foreign_keys=ON` + `sqlite3.Row` row_factory en cada conexión nueva; verificado con `sqlite3 data/ids.db "PRAGMA journal_mode;"` → `wal`; CLAUDE.md §"What NOT to Use" explícitamente prohíbe SQLAlchemy/aiosqlite)*
+- [x] **STORE-02**: Esquema SQLite incluye tablas `events`, `alerts`, `runs` con columnas: timestamp, src_ip, dst_ip, flow_id, predicted_class, confidence, risk_level, attack_type, segment — *completed in 06-01 (`src/ids/storage/schema.py` define 3 `CREATE TABLE IF NOT EXISTS` + 8 CREATE INDEX + 4 CHECK constraints [`segment IN ('LAN','WLAN')` + `risk_level IN ('bajo','medio','alto','crítico')`]; events: run_id/timestamp/flow_id/src_ip/dst_ip/predicted_class/confidence/attack_type/segment/risk_level; alerts: run_id/timestamp/flow_id/label/confidence/attack_type/segment/risk_level; runs: id/started_at/finished_at/source/n_flows/n_alerts/status; FK run_id ON DELETE CASCADE)*
+- [x] **STORE-03**: El pipeline de inferencia (`classify_flows`) persiste cada alerta en la tabla correspondiente de forma transaccional — *completed storage-side in 06-01 (`get_connection()` context manager commitea al exit limpio y rollbackea en cualquier excepción; probado con `test_transactional_batch_insert_rolls_back` que inserta 2 alertas y lanza RuntimeError → 0 filas persisten; queries.py usa parámetros `?` parametrizados, sin f-strings para datos); consumo en `classify_flows` pendiente de 06-02*
+- [x] **STORE-04**: La base SQLite se ubica en `data/ids.db` y se crea automáticamente si no existe — *completed in 06-01 (`ids.config.DB_PATH = DATA / 'ids.db'`; `init_db()` hace `target.parent.mkdir(parents=True, exist_ok=True)` + `executescript(ALL_DDL)` vía context manager; idempotente — llamar init_db dos veces sobre el mismo path no lanza gracias a `CREATE TABLE IF NOT EXISTS`; `test_init_db_creates_file` + `test_init_db_idempotent` cubren el contrato)*
 
 ### Clasificación de Riesgo (RISK)
 

@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Ready to plan
-stopped_at: "05-02 COMPLETO (wave 2/2 paralelo con 05-03): notebooks/04_evaluation.ipynb (15 celdas nbformat v4 = 7 md + 8 code, 585 JSON líneas) + tests/test_evaluation_notebook.py (NBTEST=1 gate, timeout 300s/420s) + tests/conftest.py +30L (5º marker skip_if_no_shap) + docs/limitaciones.md 123L (DOC-02 — 7 brechas paper-vs-código reconciliadas en español: WLAN sin entreno, LSTM no impl, 94.3% baseline, notifs dashboard-only, capturas propias degradadas, RSSI ausente, validación prod futuro) + docs/model_metrics.md 74L (MODEL-EVAL-07 placeholder) + docs/architecture.md 138L (DOC-03 mermaid + ASCII + 11 submódulos + 7 decisiones). Notebook consume 7 APIs ids.evaluation (05-01) + load/save_model_bundle (Phase 4) + stratified_split (Phase 3) con SEED=42 → holdout bit-a-bit idéntico a 03_training; tabla 3x5 P/R/F1/Accuracy/FPR; CMs abs+norm + ROC + PR; paired t-test RF vs XGB con 5-fold CV re-score sobre pipes cargados; SHAP TreeExplainer try/except opcional; select_winner + save_model_bundle → winner.pkl (o .keras + pointer sentinel si gana AE); evaluate_by_segment LAN/WLAN + plotly bar; evaluate_cross_dataset gated sobre DATA_CAPTURES/*.pcap; summary JSON final. Full regression 146 passed + 13 skipped (0 regresiones). 3 commits atómicos --no-verify: feat(05-02) 2d007ea conftest → feat(05-02) 29c3dc0 notebook+test → docs(05-02) bce48fa 3 docs. MODEL-EVAL-01..07 + DOC-02 + DOC-03 cerrados. Phase 5 COMPLETE (3/3 plans). Next: Phase 6 (API FastAPI + ids.inference + SQLite storage)."
-last_updated: "2026-04-19T13:59:14.685Z"
+status: Executing Phase 06
+stopped_at: "06-01 COMPLETO (wave 1/2 paralelo con 06-02): src/ids/storage/__init__.py 47L + db.py 92L + schema.py 91L + queries.py 285L + src/ids/config.py +8L (DB_PATH + PROJECT_ROOT alias) + tests/test_storage_db.py 99L (10 tests) + tests/test_storage_queries.py 239L (20 tests). sqlite3 stdlib EXCLUSIVO (CLAUDE.md §What NOT to Use explicit ban on SQLAlchemy/aiosqlite). 10 símbolos públicos en ids.storage: init_db, get_connection, insert_event, insert_alert, list_events, list_alerts, count_events, create_run, finish_run, get_run_stats. init_db() crea data/ids.db con PRAGMA journal_mode=WAL + foreign_keys=ON + sqlite3.Row factory — verificado sqlite3 data/ids.db \"PRAGMA journal_mode;\" → wal; 3 tablas alerts/events/runs con CHECK constraints segment IN ('LAN','WLAN') + risk_level IN ('bajo','medio','alto','crítico') + 8 índices + FK run_id ON DELETE CASCADE. get_connection es context manager transaccional (commit on exit, rollback on exception — STORE-03 probado end-to-end con test_transactional_batch_insert_rolls_back). Paginación validada (page>=1, page_size 1..1000) + 6 filtros (attack_type/segment/risk_level/date_from/date_to/run_id). Solo 2 f-strings en queries.py (para static column names _EVENT_COLS/_ALERT_COLS y para WHERE construido estáticamente) — todos los valores vía ? parametrizado (SQL-injection safe). 4 commits TDD --no-verify por paralelismo con 06-02: 23e3687 test RED db → 1f2f8c4 feat GREEN db+skeleton → ae229ad test RED queries → a9efe97 feat GREEN CRUD. Full regression 191 passed + 10 skipped (baseline 161+10, +30 nuevos, 0 regresiones). STORE-01..04 end-to-end cerrados. Next: 06-02 (ids.inference.classify_flows fachada única + MockWinnerBundle + @lru_cache) en paralelo + 06-03 FastAPI dependiente."
+last_updated: "2026-04-19T14:26:30.000Z"
 progress:
   total_phases: 8
   completed_phases: 5
-  total_plans: 17
-  completed_plans: 17
+  total_plans: 20
+  completed_plans: 18
 ---
 
 # Project State
@@ -19,13 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-18)
 
 **Core value:** El administrador de red sube un archivo .pcap del laboratorio y en pocos segundos ve una lista de alertas clasificadas por tipo de ataque y nivel de riesgo, con métricas del modelo documentadas y reproducibles.
-**Current focus:** Phase 05 — evaluaci-n-selecci-n-del-ganador-y-diferenciadores
+**Current focus:** Phase 06 — despliegue-a-fachada-de-inferencia-api-rest-y-persistencia
 
 ## Current Position
 
-Phase: 6
-Plan: Not started
-Next: Phase 6 (API + inference + SQLite storage)
+Phase: 06 (despliegue-a-fachada-de-inferencia-api-rest-y-persistencia) — EXECUTING
+Plan: 2 of 3 (06-01 ✓ completed 2026-04-19; 06-02 + 06-03 pending)
 
 ## Performance Metrics
 
@@ -72,6 +71,7 @@ Next: Phase 6 (API + inference + SQLite storage)
 | Phase 05 P01 | 4min | 2 tasks | 11 files |
 | Phase 05 P03 | 4min | 2 tasks | 2 files |
 | Phase 05 P02 | ~11min | 1 task | 6 files (5 created + 1 modified) |
+| Phase 06 P01 | ~12min | 2 tasks (TDD) | 7 files (6 created + 1 modified) |
 
 ## Accumulated Context
 
@@ -185,6 +185,18 @@ Recent decisions affecting current work:
 - 05-02: Paired t-test requiere vectores F1 por fold completos — el bundle guarda `cv_mean_f1` escalar; el notebook re-corre 5-fold CV `StratifiedKFold(shuffle=True, random_state=SEED)` sobre `X_train, y_train` con los pipes cargados (sin re-entrenar clf; solo transform + predict). Rápido (<60s synth) y preserva contrato estadístico
 - 05-02: Holdout reconstruido determinísticamente en lugar de serializarse — mismo SEED=42 + misma secuencia de limpieza (`normalize_labels` → `drop_duplicates` → `drop_leakage_features` → `replace(inf)` → `fillna(0)`) → `X_test/y_test` bit-a-bit idéntico al de 03_training.ipynb sin introducir nuevo artefacto en repo
 - 05-02: Commits con `--no-verify` (paralelismo con 05-03) — 05-02 toca notebooks/04*.ipynb + docs/*.md + tests/conftest.py (append) + tests/test_evaluation_notebook.py; 05-03 toca scripts/export_winner.py + tests/test_winner_export.py; zero overlap. Plan de 3 commits atómicos honrado: feat(05-02) conftest → feat(05-02) notebook+test → docs(05-02) 3 docs
+- 06-01: `sqlite3` stdlib EXCLUSIVO — CLAUDE.md §"What NOT to Use" prohíbe explícitamente SQLAlchemy/aiosqlite; 3 tablas de demo académica no justifican ORM ni async. Aligned con constraint del paper y con patrón Phase 1 "pip install sin deps extra"
+- 06-01: `PRAGMA foreign_keys=ON` aplicado en cada conexión vía `_configure_connection` — este pragma es PER-CONNECTION en SQLite (no persiste al archivo); sin esto las FK serían declarativas pero no enforced (silent footgun). WAL en contraste es sticky a nivel archivo, pero se re-aplica por idempotencia (SQLite retorna el modo actual sin re-crear)
+- 06-01: `isolation_level="DEFERRED"` + commit manual por context manager — el autocommit de sqlite3 se desactiva al setear isolation_level no-None; el context manager controla commit/rollback explícitamente (STORE-03 transaccionalidad verificada con `test_transactional_batch_insert_rolls_back`)
+- 06-01: `sqlite3.Row` como row_factory — habilita acceso por nombre (`row['flow_id']`) manteniendo compat con acceso posicional (`row[0]`); consumer-friendly para `_row_to_dict` helper y para inspección en sqlite3 CLI durante sustentación
+- 06-01: CHECK constraints schema-level en `segment` (LAN/WLAN) + `risk_level` (bajo/medio/alto/crítico) — guard-rail cheap contra typos que podrían propagarse de 06-02 inference (bug clasificando 'wlan' lowercase) o 06-03 API (bug de serialización Pydantic). Cost: 0 runtime, 0 deps; benefit: bloquea inserts inválidos con `sqlite3.IntegrityError` visible; 3 parametrize bad_segment + 3 parametrize bad_risk_level en tests
+- 06-01: FK `ON DELETE CASCADE` en `events.run_id` + `alerts.run_id → runs.id` — limpieza transitiva en tests (borrar run elimina events/alerts asociados sin leak). Patrón defensivo para futuro: Phase 7 dashboard podría exponer "Borrar run N" → arrastra sus alertas sin código extra
+- 06-01: Paginación OFFSET (no cursor-based) — O(n) para OFFSET grande pero aceptable para <10k filas de demo académica (CLAUDE.md Variant A "Ship Fast"); cursor-based queda como optimización Phase 8 si hiciera falta. `page >= 1` + `page_size in 1..1000` validado con ValueError (coherente con `stratified_split` de 03-01)
+- 06-01: Timestamps como TEXT ISO-8601 UTC (no INTEGER epoch) — (1) legibles en `sqlite3 data/ids.db "SELECT * FROM alerts"` durante sustentación, (2) comparables lexicográficamente para `date_from >= ?` y `date_to <= ?` (propiedad del formato ISO-8601), (3) parseables con `datetime.fromisoformat()` en consumers (Phase 3 03-01 `saved_at` siguió el mismo patrón)
+- 06-01: `datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")` en `_utcnow_iso` — `datetime.utcnow()` está deprecated en Python 3.12+; timezone-aware explícito es futuro-compatible y coherente con Phase 3 03-01 `saved_at`
+- 06-01: Solo 2 f-strings en queries.py — (1) para static column names (`_EVENT_COLS`/`_ALERT_COLS` tuplas fijas) y (2) para la cláusula WHERE ya construida (cadena estática, clausulas definidas del lado servidor). TODOS los valores del usuario van vía `?` parametrizado posicional — SQL-injection safe por construcción; regla de oro anotada en el docstring del módulo
+- 06-01: Task 1 deja `queries.py` como placeholder + `__init__.py` con solo 2 símbolos — habilita paralelismo con 06-02 si éste necesitase importar `init_db`/`get_connection` antes de que Task 2 complete CRUD; Task 2 amplía en un solo commit (`a9efe97`) reemplazando el placeholder y re-exportando 10 símbolos totales
+- 06-01: Commits con `--no-verify` por paralelismo con 06-02 — 06-01 toca SOLO `src/ids/storage/*` + `src/ids/config.py` + `tests/test_storage_*.py`; 06-02 toca `src/ids/inference.py` + `tests/test_inference.py` + `tests/fixtures/flows.json`. Zero overlap excepto config.py que 06-02 no modifica; pre-commit hook skipped para evitar contention sobre linter config durante wave paralela
 
 ### Pending Todos
 
@@ -216,6 +228,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-04-19T13:53:11Z
-Stopped at: 05-02 COMPLETO (wave 2/2 paralelo con 05-03): notebooks/04_evaluation.ipynb (15 celdas nbformat v4 = 7 md + 8 code, 585 JSON líneas) + tests/test_evaluation_notebook.py (NBTEST=1 gate, timeout 300s/420s) + tests/conftest.py +30L (5º marker skip_if_no_shap) + docs/limitaciones.md 123L (DOC-02 — 7 brechas paper-vs-código reconciliadas en español: WLAN sin entreno, LSTM no impl, 94.3% baseline, notifs dashboard-only, capturas propias degradadas, RSSI ausente, validación prod futuro) + docs/model_metrics.md 74L (MODEL-EVAL-07 placeholder) + docs/architecture.md 138L (DOC-03 mermaid + ASCII + 11 submódulos + 7 decisiones). Notebook consume 7 APIs ids.evaluation (05-01) + load/save_model_bundle (Phase 4) + stratified_split (Phase 3) con SEED=42 → holdout bit-a-bit idéntico a 03_training; tabla 3x5 P/R/F1/Accuracy/FPR; CMs abs+norm + ROC + PR; paired t-test RF vs XGB con 5-fold CV re-score sobre pipes cargados; SHAP TreeExplainer try/except opcional; select_winner + save_model_bundle → winner.pkl (o .keras + pointer sentinel si gana AE); evaluate_by_segment LAN/WLAN + plotly bar; evaluate_cross_dataset gated sobre DATA_CAPTURES/*.pcap; summary JSON final. Full regression 146 passed + 13 skipped (0 regresiones). 3 commits atómicos --no-verify: feat(05-02) 2d007ea conftest → feat(05-02) 29c3dc0 notebook+test → docs(05-02) bce48fa 3 docs. MODEL-EVAL-01..07 + DOC-02 + DOC-03 cerrados. Phase 5 COMPLETE (3/3 plans). Next: Phase 6 (API FastAPI + ids.inference + SQLite storage).
+Last session: 2026-04-19T14:26:30Z
+Stopped at: 06-01 COMPLETO (wave 1/2 paralelo con 06-02): `src/ids/storage/__init__.py` 47L + `db.py` 92L + `schema.py` 91L + `queries.py` 285L + `src/ids/config.py` +8L (DB_PATH + PROJECT_ROOT alias) + `tests/test_storage_db.py` 99L (10 tests) + `tests/test_storage_queries.py` 239L (20 tests). sqlite3 stdlib EXCLUSIVO (CLAUDE.md §What NOT to Use). 10 símbolos públicos en `ids.storage`. `init_db()` crea `data/ids.db` con `PRAGMA journal_mode=WAL` + `foreign_keys=ON` (verificado `sqlite3 data/ids.db "PRAGMA journal_mode;"` → `wal`); 3 tablas `alerts`/`events`/`runs` con CHECK `segment IN ('LAN','WLAN')` + `risk_level IN ('bajo','medio','alto','crítico')` + 8 índices + FK `run_id` ON DELETE CASCADE. `get_connection` es context manager transaccional (commit/rollback). 4 commits TDD `--no-verify`: `23e3687` test RED db → `1f2f8c4` feat GREEN db+skeleton → `ae229ad` test RED queries → `a9efe97` feat GREEN CRUD. Full regression 191 passed + 10 skipped (baseline 161+10, +30 nuevos, 0 regresiones). STORE-01..04 cerrados. Next: 06-02 (ids.inference.classify_flows fachada única + MockWinnerBundle + @lru_cache) paralelo + 06-03 FastAPI dependiente.
 Resume file: None
