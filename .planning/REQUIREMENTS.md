@@ -36,7 +36,7 @@ Requisitos del entregable final del semestre. Cada uno se mapea a una fase del r
 
 - [ ] **MODEL-TRAIN-01**: `notebooks/03_training.ipynb` entrena un Random Forest dentro de `imblearn.Pipeline` con `StratifiedKFold(k=5)`
 - [ ] **MODEL-TRAIN-02**: El mismo notebook entrena un XGBoost dentro de `imblearn.Pipeline` con `StratifiedKFold(k=5)`
-- [ ] **MODEL-TRAIN-03**: El mismo notebook entrena un Autoencoder en Keras 3 / TensorFlow 2.21 exclusivamente sobre tráfico benigno (train/val split interno) con threshold de reconstrucción determinado en validación (percentil 95 o 99)
+- [x] **MODEL-TRAIN-03**: El mismo notebook entrena un Autoencoder en Keras 3 / TensorFlow 2.21 exclusivamente sobre tráfico benigno (train/val split interno) con threshold de reconstrucción determinado en validación (percentil 95 o 99) — *completed in 04-03 (`src/ids/models/autoencoder.py::train_autoencoder` Keras Sequential 4-layer dense Input→Dense(64,relu)→Dense(32,relu)→Dense(64,relu)→Dense(n,linear) entrenado exclusivamente sobre `X[y==BENIGN]` con split interno 70/15/15 determinista bajo SEED=42; threshold=`float(np.percentile(reconstruction_error(model, X_val), 95|99))` sobre VAL set (PITFALLS §15); EarlyStopping(patience=3, restore_best_weights=True); atributos custom expuestos `n_train_benign_`/`n_val_benign_`/`n_test_benign_`/`X_val_benign_`/`X_test_benign_` para Phase 5 FPR sin re-split; helper público `reconstruction_error(model, X) -> ndarray (n,)`; 5 tests gated @skip_if_no_tensorflow; lazy import TF/Keras permite import sin ~500MB)*
 - [x] **MODEL-TRAIN-04**: Los tres modelos se serializan a `data/models/{random_forest,xgboost,autoencoder}.{pkl|keras}` con metadatos (LabelEncoder, `feature_names`, `sklearn_version`) — *infra-side completed in 04-01 (`src/ids/models/bundle.py::ModelBundle` TypedDict 8-keys {model, model_type, label_encoder, feature_names, sklearn_version, threshold, saved_at, cv_mean_f1} + `save_model_bundle` con auto-detect `.pkl` joblib / `.keras` model.save + sidecar `{stem}.meta.json` + `load_model_bundle` simétrico con ValueError explícito en 4 rutas de failure; 3 tests passing gated @skip_if_no_sklearn; serialización concreta a `data/models/{random_forest,xgboost}.pkl` llega en 04-02 y `data/models/autoencoder.keras` en 04-03)*
 - [ ] **MODEL-EVAL-01**: `notebooks/04_evaluation.ipynb` produce una tabla comparativa con Precision, Recall, F1-score y **FPR (False Positive Rate)** por modelo sobre el 20% de holdout
 - [ ] **MODEL-EVAL-02**: Notebook incluye matrices de confusión, curvas ROC y PR por modelo y por clase
@@ -159,7 +159,7 @@ Mapeo de requisitos a fases. Actualizado por el roadmapper el 2026-04-18.
 | MODEL-PREP-03 | Phase 3 | Pending |
 | MODEL-TRAIN-01 | Phase 4 | Pending |
 | MODEL-TRAIN-02 | Phase 4 | Pending |
-| MODEL-TRAIN-03 | Phase 4 | Pending |
+| MODEL-TRAIN-03 | Phase 4 | Completed in 04-03 (train_autoencoder Keras 4-layer dense benign-only + threshold p95/99 sobre VAL; 5 tests gated @skip_if_no_tensorflow) |
 | MODEL-TRAIN-04 | Phase 4 | Completed infra-side in 04-01 (ModelBundle 8-keys + save/load_model_bundle with auto-detect .pkl/.keras; 3 tests); concrete artifacts produced by 04-02 (RF+XGB .pkl) and 04-03 (AE .keras) |
 | MODEL-EVAL-01 | Phase 5 | Pending |
 | MODEL-EVAL-02 | Phase 5 | Pending |

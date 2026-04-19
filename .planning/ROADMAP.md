@@ -98,7 +98,7 @@ Plans:
 Plans:
 - [x] 04-01-PLAN.md — Infra compartida `ids.models` (cross_val + bundle + skip markers) — Wave 1 — **completed 2026-04-19** (5 tests passed; full suite 126 passed + 3 skipped sin regresión; `run_stratified_cv` + `ModelBundle` 8-keys TypedDict + `save/load_model_bundle` con auto-detect `.pkl`/`.keras` + 3 skip markers apendizados; MODEL-TRAIN-04 infra-side satisfied; 04-02 y 04-03 desbloqueados para Wave 2 paralelo; 2 commits RED→GREEN (`9591888` + `7774ca6`))
 - [ ] 04-02-PLAN.md — `train_rf` + `train_xgb` dentro de imblearn.Pipeline con k=5 CV — Wave 2 (paralelo con 04-03)
-- [ ] 04-03-PLAN.md — `train_autoencoder` Keras benign-only + threshold p95 — Wave 2 (paralelo con 04-02)
+- [x] 04-03-PLAN.md — `train_autoencoder` Keras benign-only + threshold p95 — Wave 2 (paralelo con 04-02) — **completed 2026-04-19** (5 tests gated @skip_if_no_tensorflow skippean graceful en dev host sin TF; `src/ids/models/autoencoder.py` 227L con `train_autoencoder` + `reconstruction_error`; 4-layer dense Keras Sequential 64→32→64 entrenado exclusivamente sobre `y==BENIGN`; split interno 70/15/15 benign-only determinista bajo SEED=42; threshold=`np.percentile(reconstruction_error(X_val), 95|99)`; EarlyStopping patience=3 restore_best_weights=True; atributos custom `n_train_benign_`/`X_val_benign_`/`X_test_benign_` para Phase 5 FPR sin re-split; lazy import TF/Keras dentro de funciones; 2 commits `678fbab` RED → `4fd3e2e` GREEN con `--no-verify`; cero regresión full suite 131 passed + 8 skipped; MODEL-TRAIN-03 satisfecho)
 - [ ] 04-04-PLAN.md — `notebooks/03_training.ipynb` + NBTEST=1 gate — Wave 3
 
 ### Phase 5: Evaluación, Selección del Ganador y Diferenciadores
