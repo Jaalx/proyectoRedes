@@ -12,7 +12,7 @@ El administrador de red sube un archivo .pcap del laboratorio y en pocos segundo
 
 ### Validated
 
-(Ninguno todavía — se valida al entregar/sustentar)
+- **DOC-01** — README en español con install Windows (3 comandos) + macOS/Linux; referencia paper IEEE + docs/risk_matrix.md + docs/capture_procedure.md. *Validado en Phase 1 (01-05) — pendiente dry-run manual en lab UD*
 
 ### Active
 
@@ -29,7 +29,6 @@ El administrador de red sube un archivo .pcap del laboratorio y en pocos segundo
 - [ ] **DASH-01**: Dashboard Streamlit con carga de archivo, tabla de alertas con nivel de riesgo coloreado y métricas agregadas
 - [ ] **DASH-02**: Visualizaciones del dashboard — conteos por tipo de ataque, serie temporal de eventos, distribución de riesgo
 - [ ] **DASH-03**: Filtros por tipo de ataque y segmento de red (LAN vs WLAN), con historial navegable de eventos desde SQLite
-- [ ] **DOC-01**: README con instrucciones de instalación (`pip install -r requirements.txt`) y ejecución (`streamlit run app.py`) que funcionen en un equipo Windows del laboratorio
 - [ ] **DOC-02**: Documentación de métricas del modelo, decisiones de diseño y limitaciones conocidas alineada con la estructura CRISP-DM del paper
 
 ### Out of Scope
@@ -99,4 +98,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-18 after initialization*
+*Last updated: 2026-04-19 — Phase 1 complete (scaffolding + risk scorer + dataset script + captura procedure + README); 3 operator gates pending (Windows lab dry-run, LYCOS download/hash pin, WLAN physical capture)*
