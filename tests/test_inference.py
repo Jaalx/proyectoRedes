@@ -358,15 +358,18 @@ def test_classify_flows_generates_flow_id_if_missing(monkeypatch, tmp_path) -> N
 
 
 def test_classify_flows_does_not_import_fastapi() -> None:
-    """Anti-drift: inference.py NO depende de FastAPI.
+    """Anti-drift: inference.py NO depende de FastAPI ni de Streamlit.
 
-    Si este test falla, alguien agregó ``import fastapi`` al módulo — romper
-    el gate anti-drift del paper §VII.
+    Si este test falla, alguien agregó ``import fastapi`` o ``import streamlit``
+    al módulo — romper el gate anti-drift del paper §VII. Checkeamos los
+    statements literales (no la palabra suelta, que puede aparecer en
+    docstrings describiendo la arquitectura).
     """
     src = Path("src/ids/inference.py").read_text(encoding="utf-8")
-    assert "import fastapi" not in src.lower()
-    assert "from fastapi" not in src.lower()
-    assert "streamlit" not in src.lower()
+    lines = [ln.strip() for ln in src.splitlines()]
+    for stmt in ("import fastapi", "from fastapi", "import streamlit", "from streamlit"):
+        matches = [ln for ln in lines if ln.lower().startswith(stmt)]
+        assert not matches, f"Forbidden import in inference.py: {matches}"
 
 
 def test_classify_flows_storage_import_is_lazy_when_persist_false(

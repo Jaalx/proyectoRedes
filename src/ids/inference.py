@@ -121,9 +121,16 @@ class _MockModel:
         0.5 ≤ f1 < 0.97 → "dos"            (idx 1)
         f1 ≥ 0.97       → "deauth_80211"   (idx 2)
 
-    ``confidence = clamp(|f1 - 0.5| * 2, 0.5, 1.0)`` — siempre ≥ 0.5, lo que
-    garantiza que los 3 flujos del fixture de Task 1 ejercen las 3 ramas de
-    ``score()`` (demote no ocurre para f1 en {0.2, 0.95, 0.99}).
+    Confianza por tiers (evita el float-precision trap IEEE-754 de
+    ``|f1 - 0.5| * 2``, que da 0.8999999999999999 para f1=0.95)::
+
+        f1 < 0.5        → conf = 0.8          (benign confiado)
+        0.5 ≤ f1 < 0.9  → conf = 0.7          (dos medio — promote no aplica)
+        0.9 ≤ f1 < 0.97 → conf = 0.92         (dos + promote a "alto")
+        f1 ≥ 0.97       → conf = 0.98         (deauth + promote a "crítico")
+
+    Estos tiers garantizan que el fixture de Task 1 (f1 ∈ {0.2, 0.95, 0.99})
+    ejerce las 3 ramas de ``score()`` con umbrales estables y deterministas.
     """
 
     CLASSES: tuple[str, ...] = ("benign", "dos", "deauth_80211")
@@ -139,7 +146,16 @@ class _MockModel:
         n = len(preds)
         probs = np.zeros((n, 3), dtype=float)
         for i, p in enumerate(preds):
-            conf = max(0.5, min(1.0, abs(float(f1[i]) - 0.5) * 2))
+            # Tiers discretos — NO usar |f1-0.5|*2 (float-precision trap).
+            fi = float(f1[i])
+            if fi < 0.5:
+                conf = 0.8
+            elif fi < 0.9:
+                conf = 0.7
+            elif fi < 0.97:
+                conf = 0.92  # ≥ 0.9 → promote ✓
+            else:
+                conf = 0.98  # ≥ 0.9 → promote ✓
             probs[i, p] = conf
             leftover = (1.0 - conf) / 2.0
             for j in range(3):
@@ -228,6 +244,193 @@ def _load_winner() -> dict[str, Any]:
     return dict(bundle)
 
 
+# ---- classify_flows -------------------------------------------------
+
+
+def _now_iso() -> str:
+    """ISO-8601 UTC — mismo formato que ``ids.storage.queries._utcnow_iso``."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def classify_flows(
+    df,  # pd.DataFrame — tipo lazy (import en el body para diagnostic claro)
+    *,
+    persist: bool = True,
+    segment: Literal["LAN", "WLAN"] = "LAN",
+    source: str = "notebook",
+    db_path: Optional[Path] = None,
+) -> list[AlertRecord]:
+    """Clasifica flujos con el ganador + deriva ``risk_level`` + (opcional) persiste.
+
+    Args:
+        df: DataFrame con features (subset ⊇ ``feature_names`` del bundle).
+            Se espera que contenga al menos una columna ``flow_id`` — si no, se
+            inyectan IDs autoincrementales ``flow-<i>``. Columnas faltantes
+            respecto a ``bundle['feature_names']`` se rellenan con ``0.0`` y se
+            loguea un warning (contrato consumer-friendly para notebooks y API).
+        persist: si ``True``, abre un ``run`` en SQLite, inserta cada evento +
+            alerta dentro de una transacción única y cierra con
+            ``status='ok'``. Si ``False``, NO importa ``ids.storage`` (evita
+            coste + permite tests aislados).
+        segment: ``'LAN'`` (default — CICIDS2017) o ``'WLAN'`` (capturas UD).
+            Se adhiere a TODOS los AlertRecord retornados y a cada event/alert
+            persistido.
+        source: etiqueta libre registrada en la tabla ``runs`` (p.ej.
+            ``'api:/classify'``, ``'api:/upload:sample.pcap'``, ``'notebook'``).
+        db_path: override de DB (para tests); si ``None``, usa
+            ``ids.config.DB_PATH``.
+
+    Returns:
+        Lista de ``AlertRecord`` — SÓLO flujos NO-benignos (``risk_level`` is not
+        ``None``). Los flujos benignos se registran en ``events`` si
+        ``persist=True`` pero NO en ``alerts``.
+
+    Raises:
+        ImportError: si pandas no está instalado (fail loud con mensaje claro).
+        RuntimeError / sqlite3.IntegrityError: si el flujo de persistencia falla
+            — el context manager de ``get_connection`` hace ``rollback`` y
+            re-lanza (STORE-03).
+    """
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - pandas es dep core
+        raise ImportError(
+            "classify_flows requires pandas. Install via "
+            "`pip install -r requirements.txt`."
+        ) from exc
+
+    # Caso vacío — return temprano antes de tocar modelo/DB/storage (no side-effect).
+    if len(df) == 0:
+        # Aún así cargamos el winner si no está cacheado para emitir el warning
+        # del mock durante sustentación (hace visible la degradación).
+        _load_winner()
+        return []
+
+    bundle = _load_winner()
+    feature_names: list[str] = list(bundle["feature_names"])
+
+    # Inyecta flow_id si falta (contrato consumer: /classify puede no entregarlo).
+    if "flow_id" not in df.columns:
+        df = df.assign(flow_id=[f"flow-{i}" for i in range(len(df))])
+
+    # Seleccionar sólo columnas conocidas por el modelo; faltantes → 0.0.
+    # (tolera que el caller entregue un DF con extras como src_ip/dst_ip).
+    missing = [c for c in feature_names if c not in df.columns]
+    if missing:
+        logger.warning(
+            "classify_flows: columnas faltantes rellenadas con 0.0: %s", missing
+        )
+        fills = {c: 0.0 for c in missing}
+        df = df.assign(**fills)
+    X = df[feature_names]
+
+    probs = np.asarray(bundle["model"].predict_proba(X))
+    preds = np.asarray(bundle["model"].predict(X))
+    labels = bundle["label_encoder"].inverse_transform(preds)
+
+    # ---- Branch persist=False: NO tocar ids.storage --------------
+    if not persist:
+        records: list[AlertRecord] = []
+        for i, row in enumerate(df.itertuples(index=False)):
+            label = str(labels[i])
+            confidence = float(np.max(probs[i]))
+            flow_id = str(getattr(row, "flow_id", f"flow-{i}"))
+            risk = score(label=label, confidence=confidence, attack_type=label)
+            if risk is None:
+                continue
+            records.append(
+                AlertRecord(
+                    flow_id=flow_id,
+                    label=label,
+                    confidence=confidence,
+                    attack_type=label,
+                    segment=segment,
+                    risk_level=risk,
+                    timestamp=_now_iso(),
+                )
+            )
+        return records
+
+    # ---- Branch persist=True: tx única con events + alerts + run ---
+    # Lazy imports — aíslan a los tests ``persist=False`` de cualquier dep a
+    # ``ids.storage``. init_db es idempotente; se invoca al primer llamado.
+    from ids.storage import (
+        create_run,
+        finish_run,
+        get_connection,
+        init_db,
+        insert_alert,
+        insert_event,
+    )
+
+    init_db(db_path)
+
+    records = []
+    # get_connection es context manager transaccional: commit on clean exit,
+    # rollback on exception. Toda la tx (create_run + inserts + finish_run)
+    # ocurre dentro de este with para atomicidad (STORE-03).
+    with get_connection(db_path) as conn:
+        run_id = create_run(conn, source=source, n_flows=int(len(df)))
+        for i, row in enumerate(df.itertuples(index=False)):
+            label = str(labels[i])
+            confidence = float(np.max(probs[i]))
+            flow_id = str(getattr(row, "flow_id", f"flow-{i}"))
+            src_ip = getattr(row, "src_ip", None)
+            dst_ip = getattr(row, "dst_ip", None)
+            risk = score(label=label, confidence=confidence, attack_type=label)
+            ts = _now_iso()
+
+            # Persistir el event SIEMPRE (incluso benign) para auditoría.
+            insert_event(
+                conn,
+                {
+                    "run_id": run_id,
+                    "flow_id": flow_id,
+                    "src_ip": src_ip,
+                    "dst_ip": dst_ip,
+                    "predicted_class": label,
+                    "confidence": confidence,
+                    "attack_type": label,
+                    "segment": segment,
+                    "risk_level": risk,  # NULL si benign — schema lo permite
+                    "timestamp": ts,
+                },
+            )
+
+            if risk is None:
+                continue
+
+            records.append(
+                AlertRecord(
+                    flow_id=flow_id,
+                    label=label,
+                    confidence=confidence,
+                    attack_type=label,
+                    segment=segment,
+                    risk_level=risk,
+                    timestamp=ts,
+                )
+            )
+
+            insert_alert(
+                conn,
+                {
+                    "run_id": run_id,
+                    "flow_id": flow_id,
+                    "label": label,
+                    "confidence": confidence,
+                    "attack_type": label,
+                    "segment": segment,
+                    "risk_level": risk,
+                    "timestamp": ts,
+                },
+            )
+
+        finish_run(conn, run_id, n_alerts=len(records), status="ok")
+
+    return records
+
+
 __all__ = [
     "AlertRecord",
     "WINNER_PATH",
@@ -235,4 +438,5 @@ __all__ = [
     "_MockModel",
     "_load_winner",
     "_make_mock_bundle",
+    "classify_flows",
 ]
