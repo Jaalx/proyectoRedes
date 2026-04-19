@@ -1356,32 +1356,37 @@ python run.py demo
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **LYCOS-IDS2017 canonical archive URL and SHA256**
    - What we know: Project is at `https://lycos-ids.univ-lemans.fr/`; GitHub mirror at `github.com/17204612710214/lycos-ids2017`.
    - What's unclear: Exact archive download URL and whether the page publishes a checksum.
    - Recommendation: First-run developer downloads, computes SHA256 locally, pins it in the script. Document the date of download in README.
+   - **RESOLVED:** PLAN-03 uses `URL = "https://lycos-ids.univ-lemans.fr/dataset/lycos-ids2017.zip"` with `EXPECTED_SHA256 = ""` (compute-on-first-download policy per D-16; verifier warns rather than fails on empty hash).
 
 2. **NIC availability in lab UD**
    - What we know: D-18 recommends AWUS036ACM; D-19 assumes a Kali Live USB workflow.
    - What's unclear: Does the lab already have an AWUS036ACM or equivalent? Does the student own one? Is there a budget?
    - Recommendation: Phase 1 plan includes an "advisor escalation" step in Week 1 to confirm NIC access. If blocked, fall back to AWID dataset per D-deferred.
+   - **RESOLVED:** PLAN-04 Task 2 is `checkpoint:human-action` gated on NIC; escalation to docente Octavio Salcedo documented in `docs/capture_procedure.md §7`.
 
 3. **802.11w MFP on lab AP**
    - What we know: Deauth injection on MFP-enabled APs is ineffective.
    - What's unclear: MFP status of the lab Catalyst 2960.
    - Recommendation: First capture attempt must verify that deauth frames appear in the pcap. If not, escalate to advisor for AP reconfiguration.
+   - **RESOLVED:** PLAN-04 capture_procedure.md §1.3 flags MFP as a blocking gate; verifier script reports MFP status on first capture attempt.
 
 4. **License choice — MIT vs Academic Use Only**
    - What we know: D-21 says "MIT o Academic Use Only — Claude can decide".
    - What's unclear: Does the university have a standard license for student academic work?
    - Recommendation: MIT is the safer technical default (SPDX-canonical, tooling-friendly). Flag in the plan for user/advisor confirmation.
+   - **RESOLVED:** PLAN-01 pyproject.toml chose MIT per D-21.
 
 5. **Capture duration per pcap**
    - What we know: "~5 minutes" proposed in §6 (my recommendation).
    - What's unclear: Does the paper or advisor specify a duration? Longer captures = more statistical significance, more disk space.
    - Recommendation: Plan suggests 5 min as a starting point; adjust based on first-capture file-size experience.
+   - **RESOLVED:** PLAN-04 capture_procedure.md §4 sets 5 minutes per pcap as the baseline.
 
 ---
 
