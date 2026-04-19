@@ -29,3 +29,52 @@ skip_if_no_nfstream = pytest.mark.skipif(
     not _has_nfstream(),
     reason="nfstream no instalado en este host (C deps pueden fallar en Python 3.14)",
 )
+
+
+# --- Markers Phase 4 (04-01) -----------------------------------------
+# Mismo patrón que `skip_if_no_nfstream`: dev host sin la dep skipea graceful;
+# lab UD Python 3.11 con todas las deps instaladas corre los tests en verde.
+
+def _has_sklearn() -> bool:
+    """sklearn siempre debería estar disponible en el venv (Phase 1 pin 1.8.0);
+    el marker existe por simetría + safety en CI/entornos atípicos."""
+    try:
+        import sklearn  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def _has_xgboost() -> bool:
+    """xgboost 3.2.0 requiere libomp + c-deps (falla en macOS arm64 sin brew libomp)."""
+    try:
+        import xgboost  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def _has_tensorflow() -> bool:
+    """tensorflow 2.21 es ~500MB; probable que falte en dev host.
+    Keras 3 usa TF backend por default, así que este gate también protege Keras."""
+    try:
+        import tensorflow  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+skip_if_no_sklearn = pytest.mark.skipif(
+    not _has_sklearn(),
+    reason="sklearn no instalado (pin 1.8.0 en requirements.txt)",
+)
+
+skip_if_no_xgboost = pytest.mark.skipif(
+    not _has_xgboost(),
+    reason="xgboost no instalado (pin 3.2.0; requiere libomp en macOS)",
+)
+
+skip_if_no_tensorflow = pytest.mark.skipif(
+    not _has_tensorflow(),
+    reason="tensorflow no instalado (pin 2.21.0; ~500MB, probable que falte en dev host)",
+)
