@@ -120,10 +120,16 @@ def test_openapi_schema_lists_four_endpoints(client) -> None:
 
 
 def test_classify_happy_path(client) -> None:
-    """POST /classify con 3 flujos → 200 + 2 AlertOut (benign filtrado)."""
+    """POST /classify con 3 flujos → 200 + 2 AlertOut (benign filtrado).
+
+    NOTA: el ``RuntimeWarning`` del ``MockWinnerBundle`` se emite UNA sola
+    vez durante el startup hook (antes de entrar al test) — la ``@lru_cache``
+    de ``_load_winner`` impide que se re-emita por request. Por eso los
+    tests de endpoints NO usan ``pytest.warns(RuntimeWarning)`` — la
+    fachada-mock ya está validada en ``tests/test_inference.py`` (06-02).
+    """
     flows = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))["flows"]
-    with pytest.warns(RuntimeWarning):
-        r = client.post("/classify", json={"flows": flows, "segment": "LAN"})
+    r = client.post("/classify", json={"flows": flows, "segment": "LAN"})
     assert r.status_code == 200, r.text
     alerts = r.json()
     assert len(alerts) == 2  # benigno skippeado (risk_level=None)
@@ -138,16 +144,14 @@ def test_classify_happy_path(client) -> None:
 def test_classify_accepts_direct_list(client) -> None:
     """El endpoint acepta list[FlowIn] directo además de {flows:[...]}."""
     flows = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))["flows"]
-    with pytest.warns(RuntimeWarning):
-        r = client.post("/classify", json=flows)
+    r = client.post("/classify", json=flows)
     assert r.status_code == 200
     assert len(r.json()) == 2
 
 
 def test_classify_empty_list(client) -> None:
-    """Lista vacía → 200 + []. El warning del mock fallback aún se emite."""
-    with pytest.warns(RuntimeWarning):
-        r = client.post("/classify", json=[])
+    """Lista vacía → 200 + []."""
+    r = client.post("/classify", json=[])
     assert r.status_code == 200
     assert r.json() == []
 
@@ -169,8 +173,7 @@ def test_classify_rejects_invalid_segment(client) -> None:
 
 def test_classify_with_wlan_segment(client) -> None:
     flows = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))["flows"]
-    with pytest.warns(RuntimeWarning):
-        r = client.post("/classify", json={"flows": flows, "segment": "WLAN"})
+    r = client.post("/classify", json={"flows": flows, "segment": "WLAN"})
     assert r.status_code == 200
     alerts = r.json()
     assert all(a["segment"] == "WLAN" for a in alerts)
@@ -186,12 +189,11 @@ def test_upload_csv_happy_path(client) -> None:
     buf = io.BytesIO()
     df.to_csv(buf, index=False)
     buf.seek(0)
-    with pytest.warns(RuntimeWarning):
-        r = client.post(
-            "/upload",
-            files={"file": ("sample.csv", buf, "text/csv")},
-            params={"segment": "LAN"},
-        )
+    r = client.post(
+        "/upload",
+        files={"file": ("sample.csv", buf, "text/csv")},
+        params={"segment": "LAN"},
+    )
     assert r.status_code == 200, r.text
     assert len(r.json()) == 2
 
@@ -253,8 +255,7 @@ def test_events_empty_initially(client) -> None:
 def test_events_populated_after_classify(client) -> None:
     """Tras /classify, los 3 flujos (incluso benign) aparecen en /events."""
     flows = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))["flows"]
-    with pytest.warns(RuntimeWarning):
-        client.post("/classify", json={"flows": flows, "segment": "LAN"})
+    client.post("/classify", json={"flows": flows, "segment": "LAN"})
     r = client.get("/events")
     assert r.status_code == 200
     body = r.json()
@@ -264,9 +265,8 @@ def test_events_populated_after_classify(client) -> None:
 
 def test_events_filter_by_segment(client) -> None:
     flows = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))["flows"]
-    with pytest.warns(RuntimeWarning):
-        client.post("/classify", json={"flows": flows, "segment": "LAN"})
-        client.post("/classify", json={"flows": flows, "segment": "WLAN"})
+    client.post("/classify", json={"flows": flows, "segment": "LAN"})
+    client.post("/classify", json={"flows": flows, "segment": "WLAN"})
     r = client.get("/events", params={"segment": "WLAN"})
     assert r.status_code == 200
     body = r.json()
@@ -276,8 +276,7 @@ def test_events_filter_by_segment(client) -> None:
 
 def test_events_filter_by_attack_type(client) -> None:
     flows = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))["flows"]
-    with pytest.warns(RuntimeWarning):
-        client.post("/classify", json={"flows": flows})
+    client.post("/classify", json={"flows": flows})
     r = client.get("/events", params={"attack_type": "dos"})
     assert r.status_code == 200
     body = r.json()
@@ -287,8 +286,7 @@ def test_events_filter_by_attack_type(client) -> None:
 
 def test_events_filter_by_risk_level(client) -> None:
     flows = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))["flows"]
-    with pytest.warns(RuntimeWarning):
-        client.post("/classify", json={"flows": flows})
+    client.post("/classify", json={"flows": flows})
     r = client.get("/events", params={"risk_level": "alto"})
     assert r.status_code == 200
     body = r.json()
@@ -299,9 +297,8 @@ def test_events_filter_by_risk_level(client) -> None:
 
 def test_events_pagination(client) -> None:
     flows = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))["flows"]
-    with pytest.warns(RuntimeWarning):
-        for _ in range(3):
-            client.post("/classify", json={"flows": flows})
+    for _ in range(3):
+        client.post("/classify", json={"flows": flows})
     # total = 9 events (3 classify × 3 flows)
     r1 = client.get("/events", params={"page": 1, "page_size": 4})
     r2 = client.get("/events", params={"page": 2, "page_size": 4})
