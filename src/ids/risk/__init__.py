@@ -1,4 +1,8 @@
 """Submódulo de clasificación de riesgo.
 
-El módulo `scorer` (función pura `score()`) se crea en PLAN-02 de esta fase.
+API pública:
+    from ids.risk import score, RiskLevel
 """
+from ids.risk.scorer import RiskLevel, score
+
+__all__ = ["score", "RiskLevel"]
